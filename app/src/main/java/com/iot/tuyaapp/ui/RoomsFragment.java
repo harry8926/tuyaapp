@@ -1,5 +1,6 @@
 package com.iot.tuyaapp.ui;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -20,6 +21,7 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.iot.tuyaapp.R;
+import com.iot.tuyaapp.control.AllPower;
 import com.iot.tuyaapp.control.Controllers;
 import com.iot.tuyaapp.data.HomeRepository;
 import com.iot.tuyaapp.data.Session;
@@ -46,6 +48,7 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
     private final List<Room> rooms = new ArrayList<>();
     private final RoomTileAdapter adapter = new RoomTileAdapter();
     private View hint;
+    private View allPower;
     private MenuItem editItem, deleteItem;
     private boolean editMode;
     private final Set<String> selected = new HashSet<>();
@@ -75,6 +78,9 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
         new ItemTouchHelper(new MoveCallback()).attachToRecyclerView(grid);
 
         hint = view.findViewById(R.id.roomsHint);
+        allPower = view.findViewById(R.id.allPower);
+        view.findViewById(R.id.btnAllOn).setOnClickListener(v -> allOn());
+        view.findViewById(R.id.btnAllOff).setOnClickListener(v -> AllPower.start(requireContext(), repo.getAllDevices(), false));
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), backCallback);
         editItem = main().toolbarMenu().add(Menu.NONE, View.generateViewId(), Menu.NONE, "Edit rooms").setIcon(R.drawable.ic_edit);
         editItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
@@ -111,6 +117,7 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
         selected.clear();
         backCallback.setEnabled(on);
         Ui.show(hint, on);
+        Ui.show(allPower, !on);
         showEditBar();
         adapter.notifyDataSetChanged();
     }
@@ -247,6 +254,21 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
                 if (repo.isOpen()) repo.reorderRooms(ids);
             });
         }
+    }
+
+    /** Asks first: a relay or plug may start something nobody is watching. */
+    private void allOn() {
+        int n = AllPower.switchable(repo.getAllDevices()).size();
+        if (n == 0) {
+            AllPower.start(requireContext(), repo.getAllDevices(), true); // only shows the message
+            return;
+        }
+        Context app = requireContext().getApplicationContext();
+        Dialogs.confirm(requireContext(), "Turn everything on?", (n == 1 ? "1 device" : n + " devices")
+                        + " in all rooms: lamps, switches, relays, plugs and air conditioners.", "Turn on",
+                () -> {
+                    if (repo.isOpen()) AllPower.start(app, repo.getAllDevices(), true);
+                });
     }
 
     private void addRoom() {

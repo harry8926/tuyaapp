@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turns all devices of the home (My Home) or of one room on or off -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/allPower"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="6dp"
+    android:orientation="horizontal"
+    android:paddingStart="18dp"
+    android:paddingEnd="18dp">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAllOn"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="All on"
+        android:textAllCaps="false"
+        app:cornerRadius="14dp"
+        app:icon="@drawable/ic_power"
+        app:iconGravity="textStart" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAllOff"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="12dp"
+        android:textColor="@android:color/white"
+        app:backgroundTint="?attr/appSurface2"
+        app:iconTint="@android:color/white"
+        android:text="All off"
+        android:textAllCaps="false"
+        app:cornerRadius="14dp"
+        app:icon="@drawable/ic_power"
+        app:iconGravity="textStart" />
+</LinearLayout>

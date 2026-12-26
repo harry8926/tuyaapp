@@ -31,6 +31,8 @@
         android:text="Hold a room and drag it to move it. Tap rooms to select them, then the waste bin to delete them."
         android:visibility="gone" />
 
+    <include layout="@layout/all_power" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/roomGrid"
         android:layout_width="match_parent"

@@ -55,10 +55,14 @@ Prices, according to the README of Tuya's SDK sample: the Development edition is
 | To do this | Do that |
 |---|---|
 | Add, move or delete rooms | On *My Home*, tap the pencil at the top. Then tap *Add room*, hold and drag a room, or select rooms and tap the waste bin |
-| Move a device | Hold its tile and drag it |
+| Turn everything on or off | *My Home* > *All on* / *All off*. For one room: the same buttons inside the room, or the three dots on its tile |
 | Rename, recolour or delete a room | The three dots on its tile |
-| Remove devices | In the room, tap the pencil at the top, select the devices, tap the waste bin |
+| Move or delete devices | In the room, tap the pencil at the top. Then hold and drag a device, or select devices and tap the waste bin |
 | Change font size (4) or colour theme (5) | Menu > *Settings* |
+| Read short instructions in the app | Menu > *Help* |
+
+The logo at the top of the menu is `app/src/main/res/drawable/logo.xml`. To use your own picture, delete that file and put a
+`logo.png` in the same folder.
 
 A **red point** at the top right of a tile means a new alarm that you have not confirmed yet, for example a door that was
 opened or a device that went offline. Confirm it on the *Alarms* page.
@@ -103,6 +107,7 @@ Infrared is one-way: the app shows what it sent last, not what the appliance rea
 | Folder in `app/src/main/java/com/iot/tuyaapp` | Content |
 |---|---|
 | `tuya/` | everything that calls the Tuya SDK: start, account, home and mesh, pairing |
+| `control/AllPower` | turns all devices of a room or of the home on or off |
 | `tuya/TuyaBlePairing` | pairs IR hubs and gateways over Bluetooth |
 | `ir/` | makes the infrared signals (`IrEncoder`) and sends them through the hub (`IrSender`) |
 | `tuya/DpMapper` | translates Tuya's data points ("switch_1", "bright_value_v2") to the app's devices |
@@ -122,6 +127,8 @@ Demo on an x86 emulator: `./gradlew --offline assembleDebug -PnoNative` (Tuya ha
 - **Never tried with real devices**: login, pairing, the IR hub and the curtain motor. The screens were tested in the demo only.
 - IR hubs are controlled with the data points that other Tuya IR hubs use (see section 8). If MHUB-YR-W-IR uses different ones,
   the app says "This product does not support it".
+- *All on* / *All off* switches lamps, wall switches, relays, plugs and air conditioners with a brand. TVs, projectors, fans and
+  other remotes are left out: their power key only toggles, so *All off* could turn them on.
 - The infrared data has no carrier frequency. Sony, RC5 and RC6 remotes do not use the usual 38 kHz, so those TVs may react
   only from nearby or not at all.
 - Rooms, room colours, alarm limits and alarm history are kept on the phone only. They are not sent to Tuya.

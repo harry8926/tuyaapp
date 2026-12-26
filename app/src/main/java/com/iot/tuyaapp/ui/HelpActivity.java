@@ -1,0 +1,114 @@
+package com.iot.tuyaapp.ui;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.iot.tuyaapp.R;
+
+/** Short instructions by topic; a tap on a topic opens or closes it. Works without internet. */
+public class HelpActivity extends BaseActivity {
+    private static final class Topic {
+        final int icon;
+        final String title;
+        final String text;
+
+        Topic(int icon, String title, String text) {
+            this.icon = icon;
+            this.title = title;
+            this.text = text;
+        }
+    }
+
+    private static final Topic[] TOPICS = {
+            new Topic(R.drawable.ic_add, "Add a device",
+                    "1. Open a room.\n"
+                            + "2. Tap a device type in the bar at the bottom, or swipe it up.\n"
+                            + "3. In its properties, set the device ID: type it, choose it from your Tuya home, or tap \"Pair a new device\".\n"
+                            + "\n"
+                            + "To pair, put the device in pairing mode first. Its light then blinks fast.\n"
+                            + "\n"
+                            + "Buy devices marked \"Bluetooth Mesh\" or \"SIG Mesh\". Wi-Fi and Zigbee devices cannot be paired."),
+            new Topic(R.drawable.ic_power, "Turn devices on and off",
+                    "Tap the round button on a device to switch it. Tap the device itself for all its controls.\n"
+                            + "\n"
+                            + "\"All on\" and \"All off\" on My Home switch the whole home. The same buttons inside a room switch only that room.\n"
+                            + "\n"
+                            + "They switch lamps, wall switches, relays, plugs and air conditioners. TVs and other remotes are left out, because their power key only toggles."),
+            new Topic(R.drawable.ic_rooms, "Add, move and delete rooms",
+                    "On My Home, tap the pencil at the top.\n"
+                            + "\n"
+                            + "• Add: tap \"Add room\".\n"
+                            + "• Move: hold a room and drag it.\n"
+                            + "• Delete: tap one or more rooms, then the waste bin. Their devices move to another room.\n"
+                            + "\n"
+                            + "To rename a room or change its colour, tap the three dots on it."),
+            new Topic(R.drawable.ic_edit, "Move and delete devices",
+                    "Open the room and tap the pencil at the top.\n"
+                            + "\n"
+                            + "• Move: hold a device and drag it.\n"
+                            + "• Delete: tap one or more devices, then the waste bin.\n"
+                            + "\n"
+                            + "A deleted device also leaves your Tuya home. Pair it again to use it again."),
+            new Topic(R.drawable.ic_tv, "TV, air conditioner and other remotes",
+                    "1. Add an IR hub to the room and pair it by Bluetooth.\n"
+                            + "2. Add the TV, air conditioner or other appliance.\n"
+                            + "3. In its properties, choose the IR hub and the brand.\n"
+                            + "\n"
+                            + "If a TV does not react, tap \"Try the next code set\". For other appliances, tap \"Learn a button\", point the original remote at the hub and press the key.\n"
+                            + "\n"
+                            + "The app shows what it sent last. It cannot know what the appliance really did."),
+            new Topic(R.drawable.ic_curtain, "Curtain motor",
+                    "Open, stop or close the curtain, or set its position with the slider.\n"
+                            + "\n"
+                            + "If the position is shown the wrong way round, turn on \"Reverse the position\" in the properties."),
+            new Topic(R.drawable.ic_bell, "What is the red point?",
+                    "A red point on a room or device is a new alarm, for example an opened door or a device that went offline.\n"
+                            + "\n"
+                            + "Confirm it on the Alarms page and the point disappears."),
+            new Topic(R.drawable.ic_warning, "A device is offline or does not react",
+                    "• Check that the device has power.\n"
+                            + "• Turn on Bluetooth on the phone and go nearer to the device.\n"
+                            + "• From far away you need internet and a Tuya Mesh gateway at home.\n"
+                            + "• For infrared, nothing may stand between the hub and the appliance.\n"
+                            + "\n"
+                            + "\"Signal log\" in the menu shows what the app sent and received."),
+            new Topic(R.drawable.ic_person, "Account and internet",
+                    "Accounts of the \"Tuya Smart\" and \"Smart Life\" apps do not work here. Create a new account, and remove your devices from the other app first.\n"
+                            + "\n"
+                            + "You need internet to sign in, and to add, rename or delete paired devices. Mesh devices near the phone also work without internet, after your home was loaded once."),
+            new Topic(R.drawable.ic_settings, "Font size and colours",
+                    "Open the menu and tap \"Settings\". There are 4 font sizes and 5 colour themes.")
+    };
+
+    public static Intent intent(Context c) {
+        return new Intent(c, HelpActivity.class);
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_help);
+        ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
+        LinearLayout list = findViewById(R.id.helpTopics);
+        for (Topic t : TOPICS) {
+            View card = getLayoutInflater().inflate(R.layout.item_help_topic, list, false);
+            ((ImageView) card.findViewById(R.id.helpIcon)).setImageResource(t.icon);
+            ((TextView) card.findViewById(R.id.helpTitle)).setText(t.title);
+            TextView text = card.findViewById(R.id.helpText);
+            text.setText(t.text);
+            View arrow = card.findViewById(R.id.helpArrow);
+            card.setOnClickListener(v -> {
+                boolean open = text.getVisibility() != View.VISIBLE;
+                Ui.show(text, open);
+                arrow.setRotation(open ? 180 : 0);
+            });
+            list.addView(card);
+        }
+    }
+}

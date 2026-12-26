@@ -40,7 +40,9 @@
         android:paddingStart="20dp"
         android:paddingTop="10dp"
         android:paddingEnd="20dp"
-        android:text="Tap a device to control it. Hold and drag to move it." />
+        android:text="Tap a device to control it. Tap the pencil to move or delete devices." />
+
+    <include layout="@layout/all_power" />
 
     <FrameLayout
         android:id="@+id/dropZone"

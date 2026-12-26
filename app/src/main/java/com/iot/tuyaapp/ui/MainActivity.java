@@ -167,6 +167,9 @@ public class MainActivity extends BaseActivity {
             } else if (id == R.id.drawer_settings) {
                 startActivity(SettingsActivity.intent(this));
                 return false;
+            } else if (id == R.id.drawer_help) {
+                startActivity(HelpActivity.intent(this));
+                return false;
             } else if (id == R.id.drawer_sign_out) {
                 Dialogs.confirm(this, "Sign out?", "You can sign in again at any time.", "Sign out", this::signOut);
                 return false;

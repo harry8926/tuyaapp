@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.iot.tuyaapp.R;
+import com.iot.tuyaapp.control.AllPower;
 import com.iot.tuyaapp.control.Controllers;
 import com.iot.tuyaapp.data.HomeRepository;
 import com.iot.tuyaapp.ir.IrSender;
@@ -61,6 +62,7 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
     private TextView empty;
     private View dropHighlight;
     private View thumbBar;
+    private View allPower;
     private View thumbHint;
     private RecyclerView thumbList;
     private ImageView chevron;
@@ -94,6 +96,11 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         removeItem = toolbar.getMenu().add("Remove selected devices").setIcon(R.drawable.ic_delete);
         removeItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         toolbar.inflateMenu(R.menu.room);
+        toolbar.getMenu().removeItem(R.id.room_all_on); // this screen has buttons for it
+        toolbar.getMenu().removeItem(R.id.room_all_off);
+        allPower = findViewById(R.id.allPower);
+        findViewById(R.id.btnAllOn).setOnClickListener(v -> AllPower.start(this, repo.getDevices(roomId), true));
+        findViewById(R.id.btnAllOff).setOnClickListener(v -> AllPower.start(this, repo.getDevices(roomId), false));
         toolbar.setOnMenuItemClickListener(item -> {
             if (item == editItem) {
                 setEditMode(true);
@@ -148,6 +155,7 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
             return;
         }
         showTitle();
+        showAllPower();
         header.setBackground(RoomColors.gradient(room.colorIndex, 0));
         List<Device> list = repo.getDevices(roomId);
         double[] c = repo.roomClimate(roomId);
@@ -159,7 +167,7 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
 
     // ------------------------------------------------------------------ edit mode
 
-    /** In edit mode a tap selects devices, and the waste bin in the top bar removes them. */
+    /** In edit mode devices can be dragged, a tap selects them, and the waste bin in the top bar removes them. */
     private void setEditMode(boolean on) {
         adapter.setEditMode(on);
         editItem.setVisible(!on);
@@ -170,9 +178,15 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         thumbBar.setVisibility(on ? View.GONE : View.VISIBLE);
         toolbar.setNavigationIcon(on ? R.drawable.ic_close : R.drawable.ic_back);
         toolbar.setNavigationContentDescription(on ? "Close edit mode" : "Back");
-        ((TextView) findViewById(R.id.roomHint)).setText(on ? "Tap the devices to remove, then the waste bin above."
-                : "Tap a device to control it. Hold and drag to move it.");
+        ((TextView) findViewById(R.id.roomHint)).setText(on ? "Hold a device and drag it to move it. Tap devices to select them, then the waste bin to delete them."
+                : "Tap a device to control it. Tap the pencil to move or delete devices.");
         showTitle();
+        showAllPower();
+    }
+
+    /** The buttons are only there when the room has something to switch. */
+    private void showAllPower() {
+        Ui.show(allPower, !adapter.isEditMode() && !AllPower.switchable(repo.getDevices(roomId)).isEmpty());
     }
 
     private void showTitle() {
@@ -378,6 +392,11 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         }
 
         @Override
+        public boolean isLongPressDragEnabled() {
+            return adapter.isEditMode();
+        }
+
+        @Override
         public RecyclerView.ViewHolder chooseDropTarget(@NonNull RecyclerView.ViewHolder dragged,
                                                         @NonNull List<RecyclerView.ViewHolder> targets, int x, int y) {
             return Ui.nearestSlot(dragged, targets, x, y);
@@ -416,9 +435,11 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
 
     // ------------------------------------------------------------------ room menu
 
-    /** Rename, recolour or delete a room; shared with the room tiles. */
+    /** Switch all devices of a room, rename, recolour or delete it; shared with the room tiles. */
     static void handleRoomMenu(Context c, HomeRepository repo, Room room, int itemId, Runnable onDeleted) {
-        if (itemId == R.id.room_rename) {
+        if (itemId == R.id.room_all_on || itemId == R.id.room_all_off) {
+            AllPower.start(c, repo.getDevices(room.id), itemId == R.id.room_all_on);
+        } else if (itemId == R.id.room_rename) {
             Dialogs.prompt(c, "Rename room", room.name, "Room name", name -> repo.renameRoom(room.id, name));
         } else if (itemId == R.id.room_color) {
             Dialogs.pickColor(c, room.colorIndex, color -> repo.setRoomColor(room.id, color));
