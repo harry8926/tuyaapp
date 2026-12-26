@@ -23,11 +23,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Accessory tiles of one room. In edit mode a tap selects tiles instead of opening them. */
+/** Accessory tiles of one room. See {@link Ui.Mode} for what a tap does. */
 public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.Holder> {
 
     public interface Callbacks {
         void onTileClick(Device d);
+
+        /** The handle of a tile was touched: start dragging it. */
+        void onHandleTouched(Holder h);
 
         /** The round on/off button of a device that can be switched. */
         void onPowerClick(Device d);
@@ -38,7 +41,7 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.Holder> {
     // Devices are mutable shared objects, so DiffUtil compares these snapshots instead.
     private final List<String> snapshots = new ArrayList<>();
     private Set<String> alarmed = new HashSet<>();
-    private boolean editMode;
+    private Ui.Mode mode = Ui.Mode.NORMAL;
     private final Set<String> selected = new HashSet<>();
 
     public DeviceAdapter(Callbacks callbacks) {
@@ -46,12 +49,12 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.Holder> {
         setHasStableIds(true);
     }
 
-    public boolean isEditMode() {
-        return editMode;
+    Ui.Mode mode() {
+        return mode;
     }
 
-    public void setEditMode(boolean on) {
-        editMode = on;
+    void setMode(Ui.Mode m) {
+        mode = m;
         selected.clear();
         notifyDataSetChanged();
     }
@@ -162,16 +165,15 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.Holder> {
         h.state.setTextColor(active ? textOn : textOff);
         h.state.setAlpha(active ? 0.7f : 0.85f);
         h.itemView.setAlpha(d.online ? 1f : 0.55f);
+        boolean editMode = mode == Ui.Mode.EDIT;
         boolean isSelected = selected.contains(d.id);
-        h.alarmDot.setVisibility(alarmed.contains(d.id) && !editMode ? View.VISIBLE : View.GONE);
-        h.check.setVisibility(editMode ? View.VISIBLE : View.GONE);
-        h.check.setBackgroundResource(isSelected ? R.drawable.bg_circle_accent : R.drawable.bg_circle_ring);
-        h.check.setImageResource(isSelected ? R.drawable.ic_check : 0);
+        h.alarmDot.setVisibility(alarmed.contains(d.id) && mode == Ui.Mode.NORMAL ? View.VISIBLE : View.GONE);
+        Ui.showMark(h.check, mode, isSelected, () -> callbacks.onHandleTouched(h));
         h.itemView.setContentDescription(!editMode ? null : d.name + (isSelected ? ", selected" : ", not selected"));
 
         h.itemView.setOnClickListener(v -> callbacks.onTileClick(d));
         // A long press starts a drag (handled by ItemTouchHelper).
-        boolean canSwitch = canSwitch(d) && !editMode;
+        boolean canSwitch = canSwitch(d) && mode == Ui.Mode.NORMAL;
         h.power.setVisibility(canSwitch ? View.VISIBLE : View.GONE);
         h.power.setBackgroundResource(active ? R.drawable.bg_circle_accent : R.drawable.bg_circle_surface);
         h.power.setContentDescription((d.on ? "Turn off " : "Turn on ") + d.name);

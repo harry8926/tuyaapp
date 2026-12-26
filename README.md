@@ -57,6 +57,7 @@ Prices, according to the README of Tuya's SDK sample: the Development edition is
 | Add, move or delete rooms | On *My Home*, tap the pencil at the top. Then tap *Add room*, hold and drag a room, or select rooms and tap the waste bin |
 | Turn everything on or off | *My Home* > *All on* / *All off*. For one room: the same buttons inside the room, or the three dots on its tile |
 | Rename, recolour or delete a room | The three dots on its tile |
+| Move rooms or devices | Tap the hand icon at the top of *My Home* or of a room, then drag the tiles by their handle |
 | Move or delete devices | In the room, hold and drag a device to move it. To delete, tap the pencil at the top, select devices and tap the waste bin |
 | Change font size (4) or colour theme (5) | Menu > *Settings* |
 | Read short instructions in the app | Menu > *Help* |

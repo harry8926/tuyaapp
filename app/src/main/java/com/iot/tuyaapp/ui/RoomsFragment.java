@@ -36,7 +36,8 @@ import java.util.Set;
 
 /**
  * All rooms as tiles: name, temperature and humidity. Tap a tile to open the room.
- * The pencil in the top bar starts the edit mode: add a room, drag rooms to move them, select rooms and delete them.
+ * Top bar: the hand icon starts the layout mode, which only moves rooms; the pencil starts the edit mode: add a
+ * room, drag rooms to move them, select rooms and delete them.
  */
 public class RoomsFragment extends Fragment implements HomeRepository.Listener {
     private static final int TYPE_ROOM = 0;
@@ -47,16 +48,17 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
     private TextView summary;
     private final List<Room> rooms = new ArrayList<>();
     private final RoomTileAdapter adapter = new RoomTileAdapter();
-    private View hint;
+    private TextView hint;
     private View allPower;
-    private MenuItem editItem, deleteItem;
-    private boolean editMode;
+    private MenuItem layoutItem, editItem, deleteItem;
+    private ItemTouchHelper touchHelper;
+    private Ui.Mode mode = Ui.Mode.NORMAL;
     private final Set<String> selected = new HashSet<>();
-    /** Back leaves the edit mode first. */
+    /** Back leaves the edit or layout mode first. */
     private final OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackPressed() {
-            setEditMode(false);
+            setMode(Ui.Mode.NORMAL);
         }
     };
 
@@ -75,17 +77,24 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
         RecyclerView grid = view.findViewById(R.id.roomGrid);
         grid.setLayoutManager(new GridLayoutManager(requireContext(), 2));
         grid.setAdapter(adapter);
-        new ItemTouchHelper(new MoveCallback()).attachToRecyclerView(grid);
+        touchHelper = new ItemTouchHelper(new MoveCallback());
+        touchHelper.attachToRecyclerView(grid);
 
         hint = view.findViewById(R.id.roomsHint);
         allPower = view.findViewById(R.id.allPower);
         view.findViewById(R.id.btnAllOn).setOnClickListener(v -> allOn());
         view.findViewById(R.id.btnAllOff).setOnClickListener(v -> AllPower.start(requireContext(), repo.getAllDevices(), false));
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), backCallback);
+        layoutItem = main().toolbarMenu().add(Menu.NONE, View.generateViewId(), Menu.NONE, "Move rooms").setIcon(R.drawable.ic_drag);
+        layoutItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        layoutItem.setOnMenuItemClickListener(item -> {
+            setMode(Ui.Mode.LAYOUT);
+            return true;
+        });
         editItem = main().toolbarMenu().add(Menu.NONE, View.generateViewId(), Menu.NONE, "Edit rooms").setIcon(R.drawable.ic_edit);
         editItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         editItem.setOnMenuItemClickListener(item -> {
-            setEditMode(true);
+            setMode(Ui.Mode.EDIT);
             return true;
         });
         deleteItem = main().toolbarMenu().add(Menu.NONE, View.generateViewId(), Menu.NONE, "Delete selected rooms").setIcon(R.drawable.ic_delete);
@@ -94,13 +103,14 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
             deleteSelected();
             return true;
         });
-        setEditMode(false);
+        setMode(Ui.Mode.NORMAL);
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         // The top bar belongs to the activity and is shared with the other pages.
+        main().toolbarMenu().removeItem(layoutItem.getItemId());
         main().toolbarMenu().removeItem(editItem.getItemId());
         main().toolbarMenu().removeItem(deleteItem.getItemId());
         main().setEditTitle(null);
@@ -110,12 +120,15 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
         return (MainActivity) requireActivity();
     }
 
-    // ------------------------------------------------------------------ edit mode
+    // ------------------------------------------------------------------ edit and layout mode
 
-    private void setEditMode(boolean on) {
-        editMode = on;
+    private void setMode(Ui.Mode m) {
+        mode = m;
+        boolean on = m != Ui.Mode.NORMAL;
         selected.clear();
         backCallback.setEnabled(on);
+        hint.setText(m == Ui.Mode.LAYOUT ? "Drag a room by its handle to move it."
+                : "Hold a room and drag it to move it. Tap rooms to select them, then the waste bin to delete them.");
         Ui.show(hint, on);
         Ui.show(allPower, !on);
         showEditBar();
@@ -123,9 +136,10 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
     }
 
     private void showEditBar() {
-        editItem.setVisible(!editMode);
-        deleteItem.setVisible(editMode && !selected.isEmpty());
-        main().setEditTitle(editMode ? selected.size() + " selected" : null);
+        layoutItem.setVisible(mode == Ui.Mode.NORMAL);
+        editItem.setVisible(mode == Ui.Mode.NORMAL);
+        deleteItem.setVisible(mode == Ui.Mode.EDIT && !selected.isEmpty());
+        main().setEditTitle(mode == Ui.Mode.EDIT ? selected.size() + " selected" : mode == Ui.Mode.LAYOUT ? "Move rooms" : null);
     }
 
     private void toggleSelected(Room room) {
@@ -156,7 +170,7 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
         Dialogs.confirm(requireContext(), ids.size() == 1 ? "Delete this room?" : "Delete " + ids.size() + " rooms?",
                 text.toString().trim(), "Delete", () -> {
                     if (!repo.isOpen() || getView() == null) return;
-                    setEditMode(false);
+                    setMode(Ui.Mode.NORMAL);
                     repo.deleteRooms(ids);
                 });
     }
@@ -196,7 +210,7 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
 
     private boolean dragging;
 
-    /** Edit mode: moves a room tile; the others make place for it. The "Add room" tile stays last. */
+    /** Edit and layout mode: moves a room tile; the others make place for it. The "Add room" tile stays last. */
     private class MoveCallback extends ItemTouchHelper.SimpleCallback {
         MoveCallback() {
             super(ItemTouchHelper.UP | ItemTouchHelper.DOWN | ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT, 0);
@@ -204,7 +218,7 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
 
         @Override
         public int getDragDirs(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder vh) {
-            return !editMode || vh.getItemViewType() == TYPE_ADD ? 0 : super.getDragDirs(rv, vh);
+            return mode == Ui.Mode.NORMAL || vh.getItemViewType() == TYPE_ADD ? 0 : super.getDragDirs(rv, vh);
         }
 
         @Override
@@ -300,7 +314,7 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
     private class RoomTileAdapter extends RecyclerView.Adapter<RoomTileAdapter.Holder> {
         @Override
         public int getItemCount() {
-            return rooms.size() + (editMode ? 1 : 0); // in edit mode the last tile adds a room
+            return rooms.size() + (mode == Ui.Mode.EDIT ? 1 : 0); // in edit mode the last tile adds a room
         }
 
         @Override
@@ -318,11 +332,11 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
         public void onBindViewHolder(@NonNull Holder h, int position) {
             boolean add = getItemViewType(position) == TYPE_ADD;
             h.tile.setVisibility(add ? View.GONE : View.VISIBLE);
-            h.menu.setVisibility(add || editMode ? View.GONE : View.VISIBLE);
-            h.check.setVisibility(editMode && !add ? View.VISIBLE : View.GONE);
+            h.menu.setVisibility(add || mode != Ui.Mode.NORMAL ? View.GONE : View.VISIBLE);
             h.addTile.setVisibility(add ? View.VISIBLE : View.GONE);
             if (add) {
                 h.alarm.setVisibility(View.GONE);
+                h.check.setVisibility(View.GONE);
                 h.addTile.setOnClickListener(v -> addRoom());
                 return;
             }
@@ -332,15 +346,14 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
             h.name.setText(room.name);
             h.temp.setText(formatTemp(climate));
             h.humidity.setText(formatHumidity(climate));
-            h.alarm.setVisibility(!editMode && repo.unacknowledgedCount(room.id) > 0 ? View.VISIBLE : View.GONE);
+            h.alarm.setVisibility(mode == Ui.Mode.NORMAL && repo.unacknowledgedCount(room.id) > 0 ? View.VISIBLE : View.GONE);
             boolean isSelected = selected.contains(room.id);
-            h.check.setBackgroundResource(isSelected ? R.drawable.bg_circle_accent : R.drawable.bg_circle_ring);
-            h.check.setImageResource(isSelected ? R.drawable.ic_check : 0);
-            h.tile.setContentDescription(editMode ? room.name + (isSelected ? ", selected" : ", not selected")
+            Ui.showMark(h.check, mode, isSelected, () -> touchHelper.startDrag(h));
+            h.tile.setContentDescription(mode == Ui.Mode.EDIT ? room.name + (isSelected ? ", selected" : ", not selected")
                     : room.name + ", temperature " + h.temp.getText() + ", humidity " + h.humidity.getText());
             h.tile.setOnClickListener(v -> {
-                if (editMode) toggleSelected(room);
-                else startActivity(RoomActivity.intent(requireContext(), room.id));
+                if (mode == Ui.Mode.EDIT) toggleSelected(room);
+                else if (mode == Ui.Mode.NORMAL) startActivity(RoomActivity.intent(requireContext(), room.id));
             });
             h.menu.setOnClickListener(v -> showRoomMenu(room, v));
             h.menu.setContentDescription("Menu of " + room.name);

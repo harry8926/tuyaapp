@@ -116,12 +116,12 @@ public class MainActivity extends BaseActivity {
         getSupportFragmentManager().beginTransaction().replace(R.id.container, f).commit();
     }
 
-    /** Top bar of a page in edit mode: a cross that closes it (as Back does) and this title. Null: the normal bar. */
+    /** Top bar of a page in edit or layout mode: a cross that closes it (as Back does) and this title. Null: the normal bar. */
     void setEditTitle(String title) {
         boolean editing = title != null;
         toolbar.setTitle(editing ? title : "My Home");
         toolbar.setNavigationIcon(editing ? R.drawable.ic_close : R.drawable.ic_menu);
-        toolbar.setNavigationContentDescription(editing ? "Close edit mode" : "Open navigation menu");
+        toolbar.setNavigationContentDescription(editing ? "Close" : "Open navigation menu");
         toolbar.setNavigationOnClickListener(v -> {
             if (editing) onBackPressed();
             else drawer.openDrawer(GravityCompat.START);

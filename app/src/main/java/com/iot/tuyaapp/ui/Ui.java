@@ -1,18 +1,26 @@
 package com.iot.tuyaapp.ui;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.util.TypedValue;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.ImageView;
 import android.widget.Spinner;
 
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.iot.tuyaapp.R;
 
 import java.util.List;
 
 /** Small helpers shared by the screens. */
 final class Ui {
+    /** What a tap on a tile does: NORMAL opens it, EDIT selects it (to delete); in LAYOUT tiles can only be moved. */
+    enum Mode {NORMAL, EDIT, LAYOUT}
+
     interface OnPick {
         void pick(int index);
     }
@@ -61,6 +69,19 @@ final class Ui {
             }
         }
         return best;
+    }
+
+    /** The round mark of a tile: a tick or an empty ring in EDIT, in LAYOUT a handle that drags without holding. */
+    @SuppressLint("ClickableViewAccessibility")
+    static void showMark(ImageView mark, Mode mode, boolean selected, Runnable startDrag) {
+        show(mark, mode != Mode.NORMAL);
+        boolean layout = mode == Mode.LAYOUT;
+        mark.setBackgroundResource(layout || selected ? R.drawable.bg_circle_accent : R.drawable.bg_circle_ring);
+        mark.setImageResource(layout ? R.drawable.ic_drag : selected ? R.drawable.ic_check : 0);
+        mark.setOnTouchListener(!layout ? null : (v, e) -> {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) startDrag.run();
+            return false;
+        });
     }
 
     static void show(View v, boolean visible) {

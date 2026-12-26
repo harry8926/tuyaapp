@@ -55,7 +55,8 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
     private HomeRepository repo;
     private String roomId;
     private MaterialToolbar toolbar;
-    private MenuItem editItem, removeItem;
+    private MenuItem layoutItem, editItem, removeItem;
+    private ItemTouchHelper touchHelper;
     private View header;
     private View root;
     private TextView climate;
@@ -91,6 +92,8 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         chevron = findViewById(R.id.thumbChevron);
 
         toolbar.setNavigationOnClickListener(v -> onBackPressed());
+        layoutItem = toolbar.getMenu().add("Move devices").setIcon(R.drawable.ic_drag);
+        layoutItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         editItem = toolbar.getMenu().add("Edit devices").setIcon(R.drawable.ic_edit);
         editItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         removeItem = toolbar.getMenu().add("Remove selected devices").setIcon(R.drawable.ic_delete);
@@ -103,7 +106,11 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         findViewById(R.id.btnAllOff).setOnClickListener(v -> AllPower.start(this, repo.getDevices(roomId), false));
         toolbar.setOnMenuItemClickListener(item -> {
             if (item == editItem) {
-                setEditMode(true);
+                setMode(Ui.Mode.EDIT);
+                return true;
+            }
+            if (item == layoutItem) {
+                setMode(Ui.Mode.LAYOUT);
                 return true;
             }
             if (item == removeItem) {
@@ -119,8 +126,9 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         grid.setLayoutManager(new GridLayoutManager(this, 3));
         adapter = new DeviceAdapter(this);
         grid.setAdapter(adapter);
-        setEditMode(false);
-        new ItemTouchHelper(new ReorderCallback()).attachToRecyclerView(grid);
+        setMode(Ui.Mode.NORMAL);
+        touchHelper = new ItemTouchHelper(new ReorderCallback());
+        touchHelper.attachToRecyclerView(grid);
 
         thumbList.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         thumbList.setAdapter(new ThumbAdapter());
@@ -165,20 +173,21 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         if (!dragging) adapter.submit(list, repo.alarmedDeviceIds());
     }
 
-    // ------------------------------------------------------------------ edit mode
+    // ------------------------------------------------------------------ edit and layout mode
 
-    /** Started with the pencil or by holding a device. Devices can be dragged, a tap selects them, and the waste bin in the top bar removes them. */
-    private void setEditMode(boolean on) {
-        adapter.setEditMode(on);
-        editItem.setVisible(!on);
+    /** EDIT (pencil): a tap selects devices and the waste bin removes them. LAYOUT (hand icon): only moving. */
+    private void setMode(Ui.Mode mode) {
+        boolean on = mode != Ui.Mode.NORMAL;
+        adapter.setMode(mode);
         for (int i = 0; i < toolbar.getMenu().size(); i++) {
             MenuItem item = toolbar.getMenu().getItem(i);
-            if (item != editItem && item != removeItem) item.setVisible(!on);
+            if (item != removeItem) item.setVisible(!on);
         }
         thumbBar.setVisibility(on ? View.GONE : View.VISIBLE);
         toolbar.setNavigationIcon(on ? R.drawable.ic_close : R.drawable.ic_back);
-        toolbar.setNavigationContentDescription(on ? "Close edit mode" : "Back");
-        ((TextView) findViewById(R.id.roomHint)).setText(on ? "Hold a device and drag it to move it. Tap devices to select them, then the waste bin to delete them."
+        toolbar.setNavigationContentDescription(on ? "Close" : "Back");
+        ((TextView) findViewById(R.id.roomHint)).setText(mode == Ui.Mode.LAYOUT ? "Drag a device by its handle to move it."
+                : on ? "Hold a device and drag it to move it. Tap devices to select them, then the waste bin to delete them."
                 : "Tap a device to control it. Hold and drag it to move it. Tap the pencil to delete devices.");
         showTitle();
         showAllPower();
@@ -186,19 +195,20 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
 
     /** The buttons are only there when the room has something to switch. */
     private void showAllPower() {
-        Ui.show(allPower, !adapter.isEditMode() && !AllPower.switchable(repo.getDevices(roomId)).isEmpty());
+        Ui.show(allPower, adapter.mode() == Ui.Mode.NORMAL && !AllPower.switchable(repo.getDevices(roomId)).isEmpty());
     }
 
     private void showTitle() {
         Room room = repo.getRoom(roomId);
         int n = adapter.selected().size();
-        removeItem.setVisible(adapter.isEditMode() && n > 0);
-        toolbar.setTitle(adapter.isEditMode() ? n + " selected" : room == null ? "" : room.name);
+        removeItem.setVisible(adapter.mode() == Ui.Mode.EDIT && n > 0);
+        toolbar.setTitle(adapter.mode() == Ui.Mode.EDIT ? n + " selected" : adapter.mode() == Ui.Mode.LAYOUT ? "Move devices"
+                : room == null ? "" : room.name);
     }
 
     @Override
     public void onBackPressed() {
-        if (adapter != null && adapter.isEditMode()) setEditMode(false);
+        if (adapter != null && adapter.mode() != Ui.Mode.NORMAL) setMode(Ui.Mode.NORMAL);
         else super.onBackPressed();
     }
 
@@ -216,7 +226,7 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         if (hub) text.append("\nTVs and other appliances of the IR hub need a new hub.");
         Dialogs.confirm(this, list.size() == 1 ? "Remove this device?" : "Remove " + list.size() + " devices?",
                 text.toString().trim(), "Remove", () -> {
-                    setEditMode(false);
+                    setMode(Ui.Mode.NORMAL);
                     removeNext(getApplicationContext(), new ArrayDeque<>(list));
                 });
     }
@@ -351,12 +361,17 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
 
     @Override
     public void onTileClick(Device d) {
-        if (adapter.isEditMode()) {
+        if (adapter.mode() == Ui.Mode.EDIT) {
             adapter.toggleSelected(d);
             showTitle();
-        } else {
+        } else if (adapter.mode() == Ui.Mode.NORMAL) {
             openControls(d);
         }
+    }
+
+    @Override
+    public void onHandleTouched(DeviceAdapter.Holder h) {
+        touchHelper.startDrag(h);
     }
 
     @Override
@@ -427,8 +442,8 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
             if (dragging) {
                 dragging = false;
                 repo.reorderDevices(roomId, adapter.orderedIds());
-                // Holding a device also starts the edit mode; only now, because redrawing the tiles would end the drag.
-                if (!adapter.isEditMode()) rv.post(() -> setEditMode(true));
+                // Holding a device also starts the layout mode; only now, because redrawing the tiles would end the drag.
+                if (adapter.mode() == Ui.Mode.NORMAL) rv.post(() -> setMode(Ui.Mode.LAYOUT));
             }
         }
     }
