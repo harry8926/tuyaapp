@@ -156,21 +156,31 @@ public final class HomeRepository {
 
     /** Deletes the room; its devices move to the first other room. The last room cannot be deleted. */
     public boolean deleteRoom(String id) {
-        Room r = getRoom(id);
-        if (r == null || rooms.size() < 2) return false;
-        String target = null;
-        for (Room other : getRooms()) {
-            if (!other.id.equals(id)) {
-                target = other.id;
-                break;
+        return deleteRooms(Collections.singletonList(id));
+    }
+
+    /** The room that takes over the devices when these rooms are deleted; null if no room would be left. */
+    public Room roomAfterDeleting(Collection<String> ids) {
+        for (Room r : getRooms()) if (!ids.contains(r.id)) return r;
+        return null;
+    }
+
+    /** Deletes several rooms at once; their devices move to the first room that stays. */
+    public boolean deleteRooms(Collection<String> ids) {
+        Room target = roomAfterDeleting(ids);
+        if (target == null) return false;
+        boolean any = false;
+        for (Room r : getRooms()) {
+            if (!ids.contains(r.id)) continue;
+            for (Device d : getDevices(r.id)) {
+                d.position = getDevices(target.id).size();
+                d.roomId = target.id;
+                for (Alarm a : alarms) if (a.deviceId.equals(d.id)) a.roomId = target.id;
             }
+            rooms.remove(r);
+            any = true;
         }
-        for (Device d : getDevices(id)) {
-            d.position = getDevices(target).size();
-            d.roomId = target;
-            for (Alarm a : alarms) if (a.deviceId.equals(d.id)) a.roomId = target;
-        }
-        rooms.remove(r);
+        if (!any) return false;
         List<String> order = new ArrayList<>();
         for (Room room : getRooms()) order.add(room.id);
         applyRoomOrder(order);

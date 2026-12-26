@@ -23,11 +23,13 @@
         android:paddingEnd="20dp" />
 
     <TextView
+        android:id="@+id/roomsHint"
         style="@style/Label"
         android:layout_width="match_parent"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
-        android:text="Hold a room and drag it to move it." />
+        android:text="Hold a room and drag it to move it. Tap rooms to select them, then the waste bin to delete them."
+        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/roomGrid"

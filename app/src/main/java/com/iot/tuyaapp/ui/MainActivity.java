@@ -3,6 +3,7 @@ package com.iot.tuyaapp.ui;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.View;
 import android.widget.TextView;
 
@@ -115,12 +116,29 @@ public class MainActivity extends BaseActivity {
         getSupportFragmentManager().beginTransaction().replace(R.id.container, f).commit();
     }
 
+    /** Top bar of a page in edit mode: a cross that closes it (as Back does) and this title. Null: the normal bar. */
+    void setEditTitle(String title) {
+        boolean editing = title != null;
+        toolbar.setTitle(editing ? title : "My Home");
+        toolbar.setNavigationIcon(editing ? R.drawable.ic_close : R.drawable.ic_menu);
+        toolbar.setNavigationContentDescription(editing ? "Close edit mode" : "Open navigation menu");
+        toolbar.setNavigationOnClickListener(v -> {
+            if (editing) onBackPressed();
+            else drawer.openDrawer(GravityCompat.START);
+        });
+        drawer.setDrawerLockMode(editing ? DrawerLayout.LOCK_MODE_LOCKED_CLOSED : DrawerLayout.LOCK_MODE_UNLOCKED);
+    }
+
+    Menu toolbarMenu() {
+        return toolbar.getMenu();
+    }
+
     /** Side navigation drawer, opened with the menu button in the top bar or by swiping from the left edge. */
     private void setUpDrawer(String name) {
         drawer = findViewById(R.id.drawer);
         drawerNav = findViewById(R.id.drawerNav);
         toolbar = findViewById(R.id.toolbar);
-        toolbar.setNavigationOnClickListener(v -> drawer.openDrawer(GravityCompat.START));
+        setEditTitle(null);
 
         View header = drawerNav.getHeaderView(0);
         ((TextView) header.findViewById(R.id.navAvatar)).setText(

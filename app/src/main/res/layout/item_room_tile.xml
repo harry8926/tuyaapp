@@ -18,7 +18,7 @@
             android:id="@+id/roomTileName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="14dp"
+            android:layout_marginEnd="24dp"
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@android:color/white"
@@ -92,6 +92,18 @@
         android:layout_gravity="top|end"
         android:layout_margin="18dp"
         android:background="@drawable/bg_circle_danger"
+        android:visibility="gone" />
+
+    <!-- Edit mode: selected or not -->
+    <ImageView
+        android:id="@+id/roomTileCheck"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="13dp"
+        android:background="@drawable/bg_circle_ring"
+        android:contentDescription="@null"
+        android:padding="5dp"
         android:visibility="gone" />
 
     <LinearLayout
