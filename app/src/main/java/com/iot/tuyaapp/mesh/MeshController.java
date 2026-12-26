@@ -287,7 +287,7 @@ public final class MeshController implements DeviceController {
     }
 
     /** A device as it is shown in the app. @param type what the user added; the device itself knows only its functions */
-    static Device describe(MeshKeys keys, MeshNode n, DeviceType type) {
+    public static Device describe(MeshKeys keys, MeshNode n, DeviceType type) {
         Device d = new Device();
         d.tuyaId = keys.idOf(n);
         if (n.light >= 0) d.type = DeviceType.LAMP;
@@ -302,11 +302,6 @@ public final class MeshController implements DeviceController {
         int can = Caps.POWER | (n.light >= 0 ? Caps.DIM : 0) | (n.warmth >= 0 ? Caps.CCT : 0);
         d.missing = d.type.caps & ~can;
         return d;
-    }
-
-    /** For the import of a backup. */
-    public static Device describe(MeshKeys keys, MeshNode n) {
-        return describe(keys, n, DeviceType.parse(n.type));
     }
 
     // ------------------------------------------------------------------ commands
@@ -412,7 +407,7 @@ public final class MeshController implements DeviceController {
     @Override
     public List<Device> homeDevices() {
         List<Device> list = new ArrayList<>();
-        if (store.keys() != null) for (MeshNode n : store.keys().nodes) list.add(describe(store.keys(), n));
+        if (store.keys() != null) for (MeshNode n : store.keys().nodes) list.add(describe(store.keys(), n, DeviceType.WALL_SWITCH));
         return list;
     }
 

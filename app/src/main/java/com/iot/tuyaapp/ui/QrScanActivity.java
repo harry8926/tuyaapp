@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Reads the QR codes of a key backup with the camera; the result is the encrypted backup. */
+/** Reads the QR codes of a shared home with the camera; the result is the encrypted backup. */
 @SuppressWarnings("deprecation") // the old camera API is enough here and needs no further library
 public class QrScanActivity extends BaseActivity implements SurfaceHolder.Callback {
     static final String EXTRA_BACKUP = "backup";
@@ -129,7 +129,7 @@ public class QrScanActivity extends BaseActivity implements SurfaceHolder.Callba
     /** @return true when all codes are there */
     private boolean onCode(String code) {
         if (!codes.add(code)) {
-            text.setText("This QR code does not contain mesh keys.");
+            text.setText("This QR code is not from this app.");
             return false;
         }
         byte[] backup = codes.result();

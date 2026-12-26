@@ -4,7 +4,9 @@ import android.content.Context;
 import android.util.AtomicFile;
 import android.util.Log;
 
+import com.iot.tuyaapp.mesh.MeshController;
 import com.iot.tuyaapp.mesh.MeshKeys;
+import com.iot.tuyaapp.mesh.MeshNode;
 import com.iot.tuyaapp.model.Alarm;
 import com.iot.tuyaapp.model.Caps;
 import com.iot.tuyaapp.model.Device;
@@ -299,12 +301,136 @@ public final class HomeRepository {
         return r;
     }
 
-    /** Adds a device from a key backup, in the room it had there. */
-    public void importDevice(Device d, String roomName) {
+    /**
+     * Rooms and devices for another phone.
+     *
+     * @param learned also the learned infrared buttons; they are too long for QR codes
+     */
+    public HomeShare share(boolean learned) {
+        HomeShare h = new HomeShare();
+        List<Device> order = new ArrayList<>();
+        for (Room r : getRooms()) {
+            HomeShare.SharedRoom s = new HomeShare.SharedRoom();
+            s.name = r.name;
+            s.color = r.colorIndex;
+            h.rooms.add(s);
+            order.addAll(getDevices(r.id));
+        }
+        List<Room> all = getRooms();
+        for (Device d : order) {
+            HomeShare.SharedDevice s = new HomeShare.SharedDevice();
+            s.name = d.name;
+            s.type = d.type.name();
+            s.model = d.model;
+            s.id = d.tuyaId;
+            s.room = all.indexOf(getRoom(d.roomId));
+            s.hub = order.indexOf(getDevice(d.hubId));
+            s.gangs = d.gangs.length;
+            s.missing = d.missing;
+            s.alarm = d.alarmEnabled;
+            s.reversed = d.curtainReversed;
+            s.tempMin = d.tempMin;
+            s.tempMax = d.tempMax;
+            if (d.isRemote()) {
+                try {
+                    JSONObject ir = new JSONObject(d.ir.toString());
+                    if (!learned) ir.remove("learned");
+                    s.ir = ir.toString();
+                } catch (JSONException e) {
+                    Log.w(TAG, "Remote not shared", e);
+                }
+            }
+            h.devices.add(s);
+        }
+        return h;
+    }
+
+    /**
+     * Adds shared rooms and devices that are not here yet. What is already in this home stays as it is.
+     *
+     * @param keys the own mesh keys of this phone after the import, or null
+     * @return how many rooms and devices were added
+     */
+    public int[] addShared(HomeShare h, MeshKeys keys) {
+        int roomsBefore = rooms.size(), devicesBefore = devices.size();
+        List<Room> target = new ArrayList<>();
+        for (HomeShare.SharedRoom s : h.rooms) {
+            boolean known = false;
+            for (Room r : rooms) known |= r.name.equalsIgnoreCase(s.name);
+            Room r = roomNamed(s.name);
+            if (!known) r.colorIndex = s.color;
+            target.add(r);
+        }
+        List<Device> here = new ArrayList<>();
+        for (HomeShare.SharedDevice s : h.devices) {
+            Room room = target.get(s.room);
+            Device d = findShared(s, room);
+            if (d == null) {
+                d = fromShared(s, keys);
+                place(d, room.id);
+            }
+            here.add(d);
+        }
+        for (int i = 0; i < here.size(); i++) {
+            Device d = here.get(i);
+            int hub = h.devices.get(i).hub;
+            if (d.isRemote() && d.hubId.isEmpty() && hub >= 0) d.hubId = here.get(hub).id;
+        }
+        notifyChanged();
+        return new int[]{rooms.size() - roomsBefore, devices.size() - devicesBefore};
+    }
+
+    /** Tiles that were shared before the keys arrived learn what the keys know about them. */
+    public void completeOwn(MeshKeys keys) {
+        if (keys == null) return;
+        for (Device d : devices) {
+            MeshNode n = keys.byId(d.tuyaId);
+            if (n == null || !d.link.isEmpty()) continue;
+            Device known = MeshController.describe(keys, n, d.type);
+            known.name = d.name;
+            d.copyStateFrom(known);
+        }
+        notifyChanged();
+    }
+
+    /** The same device by its ID; one without an ID, such as a TV, by name, type and room. */
+    private Device findShared(HomeShare.SharedDevice s, Room room) {
+        if (!s.id.isEmpty()) return getByTuyaId(s.id);
+        for (Device d : devices) {
+            if (d.tuyaId.isEmpty() && d.roomId.equals(room.id) && d.type.name().equals(s.type) && d.name.equals(s.name)) return d;
+        }
+        return null;
+    }
+
+    private static Device fromShared(HomeShare.SharedDevice s, MeshKeys keys) {
+        MeshNode node = keys == null ? null : keys.byId(s.id);
+        Device d;
+        if (node != null) {
+            d = MeshController.describe(keys, node, DeviceType.parse(s.type));
+        } else {
+            d = new Device();
+            d.type = DeviceType.parse(s.type);
+            d.tuyaId = s.id;
+            d.model = s.model;
+            d.missing = s.missing;
+            if (s.gangs > 1) d.gangs = new boolean[s.gangs];
+            d.online = s.id.isEmpty(); // until Tuya reports it
+        }
         d.id = newId();
         d.added = true;
-        place(d, roomName.trim().isEmpty() ? getRooms().get(0).id : roomNamed(roomName.trim()).id);
-        notifyChanged();
+        d.name = s.name.isEmpty() ? d.type.label : s.name;
+        d.alarmEnabled = s.alarm;
+        d.curtainReversed = s.reversed;
+        d.tempMin = s.tempMin;
+        d.tempMax = s.tempMax;
+        if (!s.ir.isEmpty()) {
+            try {
+                d.ir = new JSONObject(s.ir);
+            } catch (JSONException e) {
+                Log.w(TAG, "Remote without settings", e);
+            }
+        }
+        return d;
     }
 
     /**

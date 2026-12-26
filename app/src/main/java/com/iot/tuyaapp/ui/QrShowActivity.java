@@ -14,12 +14,12 @@ import com.iot.tuyaapp.util.QrCodes;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Shows the QR codes of a key backup, one at a time. */
+/** Shows the QR codes of a shared home, one at a time. */
 public class QrShowActivity extends BaseActivity {
-    private static final String EXTRA_CODES = "codes", STATE_INDEX = "index";
+    private static final String EXTRA_CODES = "codes", EXTRA_KEYS = "keys", STATE_INDEX = "index";
 
-    static Intent intent(Context c, List<String> codes) {
-        return new Intent(c, QrShowActivity.class).putStringArrayListExtra(EXTRA_CODES, new ArrayList<>(codes));
+    static Intent intent(Context c, List<String> codes, boolean keys) {
+        return new Intent(c, QrShowActivity.class).putStringArrayListExtra(EXTRA_CODES, new ArrayList<>(codes)).putExtra(EXTRA_KEYS, keys);
     }
 
     private List<String> codes;
@@ -30,6 +30,8 @@ public class QrShowActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_qr_show);
         ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
+        boolean keys = getIntent().getBooleanExtra(EXTRA_KEYS, false);
+        ((MaterialToolbar) findViewById(R.id.toolbar)).setTitle(keys ? "QR code: mesh keys" : "QR code: room info");
         codes = getIntent().getStringArrayListExtra(EXTRA_CODES);
         if (savedInstanceState != null) index = savedInstanceState.getInt(STATE_INDEX);
         // Bright, and it stays on while the other phone reads.
@@ -40,9 +42,10 @@ public class QrShowActivity extends BaseActivity {
 
         Ui.show(findViewById(R.id.qrButtons), codes.size() > 1);
         Ui.show(findViewById(R.id.qrCount), codes.size() > 1);
-        ((TextView) findViewById(R.id.qrHint)).setText("On the other phone, sign in, then open the menu > Mesh keys > Scan QR code"
+        ((TextView) findViewById(R.id.qrHint)).setText("On the other phone, sign in, then open the menu > " + (keys ? "Mesh keys" : "Room info") + " > Scan QR code"
                 + (codes.size() > 1 ? " and scan all " + codes.size() + " codes, in any order" : "") + ".\n\n"
-                + "It asks for your user name and password. Whoever knows both and has this code can control your devices.");
+                + "It asks for your user name and password."
+                + (keys ? " Whoever knows both and has this code can control your devices." : ""));
         findViewById(R.id.qrPrevious).setOnClickListener(v -> show(index - 1));
         findViewById(R.id.qrNext).setOnClickListener(v -> show(index + 1));
         show(index);

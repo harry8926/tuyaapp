@@ -70,7 +70,8 @@ Prices, according to the README of Tuya's SDK sample: the Development edition is
 | Move or delete devices | In the room, hold and drag a device to move it. To delete, tap the pencil at the top, select devices and tap the waste bin |
 | Change font size (4) or colour theme (6: five dark ones and White) | Menu > *Settings* |
 | Lock the app with a PIN or fingerprint | Menu > *Settings* > *App lock*. Works without internet. *Forgot PIN?* signs you out |
-| Create, back up, share or import the mesh keys | Menu > *Mesh keys* (section 9) |
+| Share or back up rooms and devices | Menu > *Room info* (section 9) |
+| Share or back up the own mesh keys | Menu > *Mesh keys* (section 9) |
 | Read short instructions in the app | Menu > *Help* |
 
 The logo at the top of the menu is `app/src/main/res/drawable/logo.xml`. To use your own picture, delete that file and put a
@@ -282,9 +283,14 @@ a device when it is paired. After that only phones with these keys can control t
 
 - **Pair**: *Properties* of a lamp, wall switch, relay or plug > *Pair with your own keys*. The keys are created at the first pairing, or
   with menu > *Mesh keys* > *Create keys*.
+- **Room info** (menu): all rooms (name, colour, order) and all devices (name, type, room, ID, alarm limits, remote settings). Not shared:
+  on/off state, alarms, room pictures. Learned remote buttons are only in the file.
+- **Mesh keys** (menu): only the keys. A phone needs both to show *and* control devices paired with own keys; the order does not matter.
+  Devices of a Tuya account appear on the other phone too, but work only when it signs in to that account.
+- Both pages offer the same:
 - **Back up to a file**: Android asks for the place: phone storage, SD card or USB stick. Make a new backup after pairing a device.
 - **Another phone**: *Show QR code* here, *Scan QR code* there. A home with many devices needs several codes.
-- **Import**: from a file, with the camera, or from pictures of the codes. Devices and their rooms are added to the home.
+- **Import**: from a file, with the camera, or from pictures of the codes. Rooms and devices that are missing are added; what is already there stays. Later changes are not sent: share again.
 
 **Who may do it**: an export asks for the password of the signed-in user. A backup or QR code opens only with the user name *and* the
 password of the person who made it. Whoever has both and the code can control the devices, and cannot be locked out again without
@@ -303,10 +309,10 @@ resetting the devices and pairing them with new keys.
 
 ### Format of a backup
 
-`TMK1`, 16 bytes salt, 12 bytes nonce, then the compressed keys in AES-256-GCM. The AES key is PBKDF2-HMAC-SHA256 with 200,000 rounds
+`TMK1`, 16 bytes salt, 12 bytes nonce, then the compressed content in AES-256-GCM. The AES key is PBKDF2-HMAC-SHA256 with 200,000 rounds
 of the user name in small letters, a line feed, and the password. A QR code holds `TMK1:id:number/count:` and a part of these bytes as Base64.
 
-Every phone has its own address in the network and its own message counter, so a backup contains neither.
+Every phone has its own address in the network and its own message counter, so a backup contains neither. The content is made by `KeyBackup.toBytes`: the keys, then `data/HomeShare`.
 
 ### Code and tests
 

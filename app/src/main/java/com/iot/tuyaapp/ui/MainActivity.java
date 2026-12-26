@@ -166,8 +166,11 @@ public class MainActivity extends BaseActivity {
             } else if (id == R.id.drawer_manage_rooms) {
                 startActivity(ManageRoomsActivity.intent(this));
                 return false;
+            } else if (id == R.id.drawer_room_info) {
+                startActivity(ShareActivity.rooms(this));
+                return false;
             } else if (id == R.id.drawer_mesh_keys) {
-                startActivity(MeshKeysActivity.intent(this));
+                startActivity(ShareActivity.keys(this));
                 return false;
             } else if (id == R.id.drawer_settings) {
                 startActivity(SettingsActivity.intent(this));

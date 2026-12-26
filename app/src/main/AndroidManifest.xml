@@ -82,7 +82,7 @@
             android:exported="false" />
 
         <activity
-            android:name=".ui.MeshKeysActivity"
+            android:name=".ui.ShareActivity"
             android:exported="false" />
 
         <activity

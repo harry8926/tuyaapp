@@ -86,12 +86,20 @@ public class HelpActivity extends BaseActivity {
                             + "To sign in to the Tuya account on another phone, that phone needs a SIM card or region of the same country.\n"
                             + "\n"
                             + "A Tuya account needs internet to sign in, and to add, rename or delete its devices. Mesh devices near the phone also work without internet, after your home was loaded once."),
+            new Topic(R.drawable.ic_qr, "Share rooms and devices",
+                    "1. Here: menu > \"Room info\" > \"Show QR code\".\n"
+                            + "2. On the other phone: sign in, then menu > \"Room info\" > \"Scan QR code\". Scan all codes if there are several.\n"
+                            + "3. Enter the user name and password of the person who shares.\n"
+                            + "4. For devices paired with own keys, do the same with menu > \"Mesh keys\". Without the keys, the other phone shows these devices but cannot control them.\n"
+                            + "\n"
+                            + "Rooms and devices are added; what is already on the other phone stays. Later changes are not sent: share again after a change.\n"
+                            + "\n"
+                            + "Room pictures and alarms are not shared. Learned remote buttons are only in the file, because they are too long for QR codes. Devices of a Tuya account work only with that account."),
             new Topic(R.drawable.ic_key, "Mesh keys: pair without internet",
                     "The app can create its own keys and pair lamps, wall switches, relays and plugs with them, without internet and without Tuya. Then only phones with these keys can control the devices.\n"
                             + "\n"
                             + "• Pair: in the properties of a device, tap \"Pair with your own keys\".\n"
-                            + "• Back up: menu > \"Mesh keys\" > \"Back up to a file\". Choose an SD card, a USB stick or the phone's storage. Make a new backup after pairing a device.\n"
-                            + "• Another phone: tap \"Show QR code\" here and \"Scan QR code\" there.\n"
+                            + "• Back up: menu > \"Mesh keys\" > \"Back up to a file\", and the same in \"Room info\". Choose an SD card, a USB stick or the phone's storage. Make a new backup after pairing a device.\n"
                             + "\n"
                             + "A backup or QR code opens only with the user name and password of the person who made it.\n"
                             + "\n"

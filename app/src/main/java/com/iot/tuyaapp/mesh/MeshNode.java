@@ -16,7 +16,7 @@ public final class MeshNode {
     public byte[] switches = new byte[0];
     /** Element with brightness / warmth, or -1. */
     public int light = -1, warmth = -1;
-    /** For a backup: how the tile looks on another phone. */
+    /** Only in backups of the first version; now {@link com.iot.tuyaapp.data.HomeShare} has them. */
     public String name = "", type = "", room = "";
 
     void write(DataOutputStream out) throws IOException {

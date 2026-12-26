@@ -1,5 +1,7 @@
 package com.iot.tuyaapp.mesh;
 
+import com.iot.tuyaapp.data.HomeShare;
+
 import org.junit.Before;
 import org.junit.Test;
 
@@ -327,14 +329,14 @@ public class MeshNetworkTest {
             n.name = "Device " + i;
             keys.nodes.add(n);
         }
-        byte[] sealed = KeyBackup.seal(keys, "Anna", "correct horse");
+        byte[] sealed = KeyBackup.seal(keys, new HomeShare(), "Anna", "correct horse");
         assertFalse(MeshCrypto.hex(sealed).contains(MeshCrypto.hex(keys.netKey)));
         List<String> codes = KeyBackup.toQr(sealed);
         assertTrue(codes.size() > 1);
         KeyBackup.Collector c = new KeyBackup.Collector();
         assertFalse(c.add("https://example.com"));
         assertFalse(c.add("TMK1:ab:0/2:x"));
-        assertTrue(c.add(KeyBackup.toQr(KeyBackup.seal(MeshKeys.create(), "Anna", "something")).get(0))); // another backup
+        assertTrue(c.add(KeyBackup.toQr(KeyBackup.seal(MeshKeys.create(), new HomeShare(), "Anna", "something")).get(0))); // another backup
         java.util.Collections.reverse(codes);
         for (String s : codes) {
             assertTrue(c.add(s));
@@ -350,7 +352,7 @@ public class MeshNetworkTest {
                 assertTrue(expected.getMessage().startsWith("Wrong user name or password"));
             }
         }
-        MeshKeys second = KeyBackup.open(c.result(), " anna", "correct horse");
+        MeshKeys second = KeyBackup.open(c.result(), " anna", "correct horse").keys;
         assertTrue(second.isSameNetwork(keys));
         assertEquals(31, second.nodes.size());
         assertEquals("Küche", second.nodes.get(0).name);

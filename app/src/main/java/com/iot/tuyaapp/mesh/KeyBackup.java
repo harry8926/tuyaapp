@@ -1,6 +1,11 @@
 package com.iot.tuyaapp.mesh;
 
+import com.iot.tuyaapp.data.HomeShare;
+
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
@@ -20,8 +25,8 @@ import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * Keys and devices, encrypted for one user, as a file or as one or more QR codes. Both hold the same bytes:
- * "TMK1", 16 bytes salt, 12 bytes nonce, then the compressed keys in AES-256-GCM. The AES key is made from the user
+ * Rooms, devices and mesh keys, encrypted for one user, as a file or as one or more QR codes. Both hold the same bytes:
+ * "TMK1", 16 bytes salt, 12 bytes nonce, then the compressed content in AES-256-GCM. The AES key is made from the user
  * name and the password with PBKDF2-HMAC-SHA256, so only somebody who knows both can open it.
  */
 public final class KeyBackup {
@@ -35,6 +40,14 @@ public final class KeyBackup {
     private static final int QR_CHARS = 440;
     private static final String QR_START = "TMK1:";
 
+    private static final int FORMAT = 2;
+
+    public static final class Content {
+        /** Null when the sender has no mesh keys. */
+        public MeshKeys keys;
+        public HomeShare home = new HomeShare();
+    }
+
     /** The message is written for the user. */
     public static final class BackupException extends Exception {
         BackupException(String message) {
@@ -42,21 +55,25 @@ public final class KeyBackup {
         }
     }
 
-    /** Slow on purpose (password guessing): not on the main thread. */
-    public static byte[] seal(MeshKeys keys, String user, String password) {
+    /**
+     * Slow on purpose (password guessing): not on the main thread.
+     *
+     * @param keys or null
+     */
+    public static byte[] seal(MeshKeys keys, HomeShare home, String user, String password) {
         byte[] head = new byte[HEAD];
         new SecureRandom().nextBytes(head);
         System.arraycopy(MAGIC, 0, head, 0, MAGIC.length);
         try {
-            return MeshCrypto.concat(head, cipher(Cipher.ENCRYPT_MODE, head, user, password).doFinal(pack(keys.toBytes(true))));
+            return MeshCrypto.concat(head, cipher(Cipher.ENCRYPT_MODE, head, user, password).doFinal(pack(toBytes(keys, home))));
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException(e);
         }
     }
 
     /** Slow on purpose: not on the main thread. */
-    public static MeshKeys open(byte[] data, String user, String password) throws BackupException {
-        if (!isBackup(data)) throw new BackupException("This is not a key backup of this app.");
+    public static Content open(byte[] data, String user, String password) throws BackupException {
+        if (!isBackup(data)) throw new BackupException("This is not a backup of this app.");
         byte[] plain;
         try {
             plain = cipher(Cipher.DECRYPT_MODE, Arrays.copyOf(data, HEAD), user, password).doFinal(data, HEAD, data.length - HEAD);
@@ -64,10 +81,52 @@ public final class KeyBackup {
             throw new BackupException("Wrong user name or password, or the backup is damaged.");
         }
         try {
-            return MeshKeys.fromBytes(unpack(plain));
+            return fromBytes(unpack(plain));
         } catch (IOException | DataFormatException e) {
             throw new BackupException("This backup was made by a newer version of the app.");
         }
+    }
+
+    private static byte[] toBytes(MeshKeys keys, HomeShare home) {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try {
+            DataOutputStream out = new DataOutputStream(bytes);
+            byte[] k = keys == null ? new byte[0] : keys.toBytes(true);
+            out.writeByte(FORMAT);
+            out.writeInt(k.length);
+            out.write(k);
+            home.write(out);
+        } catch (IOException e) {
+            throw new IllegalStateException(e); // not when writing to memory
+        }
+        return bytes.toByteArray();
+    }
+
+    static Content fromBytes(byte[] data) throws IOException {
+        Content c = new Content();
+        if (data.length > 0 && data[0] == 1) { // the first version: only keys, with a name and room for each device
+            c.keys = MeshKeys.fromBytes(data);
+            for (MeshNode n : c.keys.nodes) {
+                HomeShare.SharedDevice d = new HomeShare.SharedDevice();
+                d.id = c.keys.idOf(n);
+                d.name = n.name;
+                d.type = n.type;
+                d.room = c.home.roomNamed(n.room.isEmpty() ? "Living Room" : n.room);
+                d.tempMin = 16;
+                d.tempMax = 30;
+                c.home.devices.add(d);
+            }
+            return c;
+        }
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(data));
+        if (in.readUnsignedByte() != FORMAT) throw new IOException("Unknown version");
+        int size = in.readInt();
+        if (size < 0 || size > in.available()) throw new IOException("Wrong length");
+        byte[] k = new byte[size];
+        in.readFully(k);
+        if (size > 0) c.keys = MeshKeys.fromBytes(k);
+        c.home = HomeShare.read(in);
+        return c;
     }
 
     public static boolean isBackup(byte[] data) {

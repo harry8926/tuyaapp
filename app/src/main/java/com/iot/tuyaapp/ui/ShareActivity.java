@@ -26,6 +26,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.iot.tuyaapp.R;
 import com.iot.tuyaapp.control.Controllers;
 import com.iot.tuyaapp.data.HomeRepository;
+import com.iot.tuyaapp.data.HomeShare;
 import com.iot.tuyaapp.data.LocalAccounts;
 import com.iot.tuyaapp.data.Session;
 import com.iot.tuyaapp.mesh.KeyBackup;
@@ -41,22 +42,33 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
 /**
- * The app's own mesh keys: create, back up to a file (phone storage, SD card, USB stick), show as QR code, and import both.
+ * Two pages that work the same way: "Room info" gives rooms and devices to another phone, "Mesh keys" the app's own keys.
+ * Both do it as a file (phone storage, SD card, USB stick) or as QR code, and import both. Also creates the keys.
  * User name and password decide who may do that: they are checked before an export and needed to decrypt an import.
  */
-public class MeshKeysActivity extends BaseActivity {
+public class ShareActivity extends BaseActivity {
     private static final String STATE_FILE = "file";
     private static final int MAX_FILE = 1 << 20;
     private static final int MAX_PICTURE = 2000;
 
-    public static Intent intent(Context c) {
-        return new Intent(c, MeshKeysActivity.class);
+    private static final String EXTRA_KEYS = "keys";
+
+    public static Intent rooms(Context c) {
+        return new Intent(c, ShareActivity.class);
     }
+
+    public static Intent keys(Context c) {
+        return new Intent(c, ShareActivity.class).putExtra(EXTRA_KEYS, true);
+    }
+
+    /** This is the page "Mesh keys". */
+    private boolean keysPage;
 
     private HomeRepository repo;
     private MeshStore store;
@@ -71,7 +83,7 @@ public class MeshKeysActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_mesh_keys);
+        setContentView(R.layout.activity_share);
         repo = HomeRepository.get(this);
         session = new Session(this);
         if (session.currentUser() == null) {
@@ -80,6 +92,7 @@ public class MeshKeysActivity extends BaseActivity {
         }
         repo.open(session.currentUser(), session.isDemo()); // Android may have ended the app while a file was chosen
         store = MeshStore.get(this);
+        keysPage = getIntent().getBooleanExtra(EXTRA_KEYS, false);
         if (savedInstanceState != null) file = savedInstanceState.getByteArray(STATE_FILE);
 
         saveFile = registerForActivityResult(new ActivityResultContracts.CreateDocument(), uri -> {
@@ -99,18 +112,21 @@ public class MeshKeysActivity extends BaseActivity {
         });
         location = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> restart());
 
-        ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
+        toolbar.setTitle(keysPage ? "Mesh keys" : "Room info");
+        ((TextView) findViewById(R.id.exportTitle)).setText(keysPage ? "Share or back up the keys" : "Share or back up rooms and devices");
         findViewById(R.id.btnCreateKeys).setOnClickListener(v -> {
             store.create();
             show();
             Toast.makeText(this, "Keys created. Make a backup after pairing your devices.", Toast.LENGTH_LONG).show();
         });
-        findViewById(R.id.btnBackup).setOnClickListener(v -> export(sealed -> {
+        findViewById(R.id.btnBackup).setOnClickListener(v -> export(true, sealed -> {
             file = sealed;
-            pick(() -> saveFile.launch("TuyaHome-keys-" + DateFormat.format("yyyyMMdd-HHmm", new Date()) + ".tmk"));
+            pick(() -> saveFile.launch((keysPage ? "TuyaHome-keys-" : "TuyaHome-rooms-") + DateFormat.format("yyyyMMdd-HHmm", new Date()) + ".tmk"));
         }));
-        findViewById(R.id.btnShowQr).setOnClickListener(v -> export(sealed ->
-                startActivity(QrShowActivity.intent(this, KeyBackup.toQr(sealed)))));
+        findViewById(R.id.btnShowQr).setOnClickListener(v -> export(false, sealed ->
+                startActivity(QrShowActivity.intent(this, KeyBackup.toQr(sealed), keysPage))));
         findViewById(R.id.btnRestore).setOnClickListener(v -> pick(() -> openFile.launch(new String[]{"*/*"})));
         findViewById(R.id.btnScanQr).setOnClickListener(v -> scan.launch(QrScanActivity.intent(this)));
         findViewById(R.id.btnPictureQr).setOnClickListener(v -> pick(() -> openPictures.launch(new String[]{"image/*"})));
@@ -131,7 +147,13 @@ public class MeshKeysActivity extends BaseActivity {
 
     private void show() {
         MeshKeys k = store.keys();
-        ((TextView) findViewById(R.id.keysTitle)).setText(k == null ? "No keys yet" : "Your keys are ready");
+        Ui.show(findViewById(R.id.exportSection), !keysPage || k != null);
+        if (!keysPage) {
+            Ui.show(findViewById(R.id.btnCreateKeys), false);
+            showRooms();
+            return;
+        }
+        ((TextView) findViewById(R.id.keysTitle)).setText(k == null ? "No mesh keys yet" : "Your mesh keys are ready");
         ((TextView) findViewById(R.id.keysInfo)).setText(k == null
                 ? "The app creates its own keys and gives them to a device when it is paired. Then only phones with these keys can control it. "
                 + "No internet is needed.\n\nIf you have a backup, import it instead of creating new keys."
@@ -139,7 +161,20 @@ public class MeshKeysActivity extends BaseActivity {
                 + "\nDevices: " + k.nodes.size()
                 + "\n\nWithout a backup, the keys are lost with this phone or when the app is removed. Make a new backup after pairing a device.");
         Ui.show(findViewById(R.id.btnCreateKeys), k == null);
-        Ui.show(findViewById(R.id.exportSection), k != null);
+    }
+
+    /** Every room with the names of its devices. */
+    private void showRooms() {
+        int rooms = repo.getRooms().size(), devices = repo.getAllDevices().size();
+        ((TextView) findViewById(R.id.keysTitle)).setText(rooms + (rooms == 1 ? " room · " : " rooms · ") + devices + (devices == 1 ? " device" : " devices"));
+        StringBuilder text = new StringBuilder();
+        for (Room room : repo.getRooms()) {
+            List<String> names = new ArrayList<>();
+            for (Device d : repo.getDevices(room.id)) names.add(d.name);
+            if (text.length() > 0) text.append("\n\n");
+            text.append(room.name).append(": ").append(names.isEmpty() ? "no devices" : String.join(", ", names));
+        }
+        ((TextView) findViewById(R.id.keysInfo)).setText(text);
     }
 
     // ------------------------------------------------------------------ user name and password
@@ -203,21 +238,15 @@ public class MeshKeysActivity extends BaseActivity {
         void onSealed(byte[] backup);
     }
 
-    private void export(Sealed next) {
+    /** @param learned also learned infrared buttons */
+    private void export(boolean learned, Sealed next) {
         askUser(true, (name, password) -> {
-            MeshKeys copy = store.keys().copy();
-            for (MeshNode n : copy.nodes) {
-                Device d = repo.getByTuyaId(copy.idOf(n));
-                if (d == null) continue;
-                Room room = repo.getRoom(d.roomId);
-                n.name = d.name;
-                n.type = d.type.name();
-                n.room = room == null ? "" : room.name;
-            }
+            MeshKeys keys = keysPage ? store.keys().copy() : null;
+            HomeShare home = keysPage ? new HomeShare() : repo.share(learned);
             boolean local = session.isLocal();
             work(() -> {
                 String problem = local ? new LocalAccounts(this).check(name, password) : null;
-                byte[] sealed = problem == null ? KeyBackup.seal(copy, name, password) : null;
+                byte[] sealed = problem == null ? KeyBackup.seal(keys, home, name, password) : null;
                 return () -> {
                     if (problem != null) tell("Not exported", problem);
                     else next.onSealed(sealed);
@@ -285,7 +314,7 @@ public class MeshKeysActivity extends BaseActivity {
             int unreadable = bad;
             return () -> {
                 if (codes.result() != null) importBackup(codes.result());
-                else if (codes.count() == 0) tell("Nothing found", "There is no QR code with mesh keys in " + (uris.size() == 1 ? "this picture." : "these pictures."));
+                else if (codes.count() == 0) tell("Nothing found", "There is no QR code of this app in " + (uris.size() == 1 ? "this picture." : "these pictures."));
                 else tell("Codes are missing", "Found " + codes.found() + " of " + codes.count() + " codes"
                             + (unreadable > 0 ? "; " + unreadable + " of the pictures could not be read" : "") + ". Select the pictures of all codes together.");
             };
@@ -294,49 +323,70 @@ public class MeshKeysActivity extends BaseActivity {
 
     private void importBackup(byte[] data) {
         if (data == null || !KeyBackup.isBackup(data)) {
-            tell("Not a key backup", "This file or QR code does not contain mesh keys of this app.");
+            tell("Not a backup", "This file or QR code does not contain a home of this app.");
             return;
         }
         askUser(false, (name, password) -> work(() -> {
-            MeshKeys keys;
+            KeyBackup.Content content;
             try {
-                keys = KeyBackup.open(data, name, password);
+                content = KeyBackup.open(data, name, password);
             } catch (KeyBackup.BackupException e) {
                 return () -> new AlertDialog.Builder(this).setTitle("Not imported").setMessage(e.getMessage())
                         .setPositiveButton("Try again", (d, w) -> importBackup(data)).setNegativeButton("Cancel", null).show();
             }
-            return () -> confirmImport(keys);
+            return () -> confirmImport(content);
         }));
     }
 
-    private void confirmImport(MeshKeys backup) {
-        MeshKeys now = store.keys();
-        if (now == null || now.isSameNetwork(backup) || now.nodes.isEmpty()) {
-            use(backup);
+    private void confirmImport(KeyBackup.Content content) {
+        MeshKeys now = store.keys(), backup = content.keys;
+        if (now == null || backup == null || now.isSameNetwork(backup) || now.nodes.isEmpty()) {
+            use(content);
             return;
         }
         int n = now.nodes.size();
         Dialogs.confirm(this, "Replace your keys?", "This backup has other keys. Your " + n + (n == 1 ? " device that is" : " devices that are")
-                + " paired with the present keys can then no longer be controlled. Make a backup of the present keys first.", "Replace", () -> use(backup));
+                + " paired with the present keys can then no longer be controlled. Make a backup of the present keys first.", "Replace", () -> use(content));
     }
 
-    private void use(MeshKeys backup) {
-        if (store.keys() != null && store.keys().isSameNetwork(backup)) store.keys().merge(backup);
-        else store.set(backup);
-        MeshKeys keys = store.keys();
-        for (Device d : repo.getAllDevices()) {
-            if (MeshKeys.isOwnId(d.tuyaId) && keys.byId(d.tuyaId) == null) repo.removeDevice(d.id); // of the replaced keys
+    private void use(KeyBackup.Content content) {
+        MeshKeys backup = content.keys;
+        if (backup != null) {
+            if (store.keys() != null && store.keys().isSameNetwork(backup)) store.keys().merge(backup);
+            else store.set(backup);
+            for (Device d : repo.getAllDevices()) {
+                if (MeshKeys.isOwnId(d.tuyaId) && store.keys().byId(d.tuyaId) == null) repo.removeDevice(d.id); // of the replaced keys
+            }
         }
-        int added = 0;
-        for (MeshNode n : keys.nodes) {
-            if (repo.getByTuyaId(keys.idOf(n)) != null) continue;
-            repo.importDevice(MeshController.describe(keys, n), n.room);
-            added++;
-        }
+        int[] added = repo.addShared(content.home, store.keys());
+        repo.completeOwn(store.keys());
         show();
-        tell("Keys imported", added == 0 ? "All devices of the backup are already in your home."
-                : added + (added == 1 ? " device was" : " devices were") + " added to your home.");
-        if (!session.isDemo() && !keys.nodes.isEmpty()
+        StringBuilder text = new StringBuilder();
+        if (backup != null) {
+            int missing = 0;
+            for (MeshNode n : backup.nodes) if (repo.getByTuyaId(backup.idOf(n)) == null) missing++;
+            text.append("The keys are on this phone now.");
+            if (missing > 0) text.append(" To see the devices in your home, also import the room info of the other phone.");
+        }
+        if (!content.home.rooms.isEmpty()) {
+            if (text.length() > 0) text.append("\n\n");
+            if (added[0] + added[1] == 0) text.append("All rooms and devices are already in your home.");
+            else text.append("Added ").append(added[0]).append(added[0] == 1 ? " room and " : " rooms and ").append(added[1]).append(added[1] == 1 ? " device." : " devices.");
+        }
+        int tuya = 0, noKeys = 0;
+        for (HomeShare.SharedDevice d : content.home.devices) {
+            if (MeshKeys.isOwnId(d.id)) {
+                if (store.keys() == null || store.keys().byId(d.id) == null) noKeys++;
+            } else if (!d.id.isEmpty()) {
+                tuya++;
+            }
+        }
+        if (noKeys > 0) text.append("\n\nTo control ").append(noKeys == 1 ? "1 device" : noKeys + " devices").append(", also import the mesh keys of the other phone.");
+        if (tuya > 0 && !session.isDemo()) {
+            text.append("\n\nTo control ").append(tuya == 1 ? "1 device" : tuya + " devices").append(", sign in with the Tuya account ").append(tuya == 1 ? "it belongs to." : "they belong to.");
+        }
+        tell("Import finished", text.toString());
+        if (!session.isDemo() && store.keys() != null && !store.keys().nodes.isEmpty()
                 && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             location.launch(Manifest.permission.ACCESS_FINE_LOCATION); // Android needs it to find Bluetooth devices
         } else {
@@ -347,6 +397,8 @@ public class MeshKeysActivity extends BaseActivity {
     private void restart() {
         MeshController own = Controllers.own(this);
         if (own != null) own.restart();
+        Controllers.get(this).refresh(error -> {
+        }); // Tuya devices show their state
     }
 
     // ------------------------------------------------------------------ helpers

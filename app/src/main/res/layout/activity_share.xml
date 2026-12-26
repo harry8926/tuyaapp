@@ -12,7 +12,7 @@
         android:layout_height="?attr/actionBarSize"
         app:navigationContentDescription="Back"
         app:navigationIcon="@drawable/ic_back"
-        app:title="Mesh keys"
+        app:title="Room info"
         app:titleTextColor="?attr/appText" />
 
     <ScrollView
@@ -56,9 +56,9 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-            <TextView style="@style/SectionTitle" android:layout_marginTop="24dp" android:text="Back up or share" />
+            <TextView android:id="@+id/exportTitle" style="@style/SectionTitle" android:layout_marginTop="24dp" />
 
-            <TextView style="@style/Label" android:layout_marginTop="4dp" android:text="Everything is encrypted. It opens only with your user name and password." />
+            <TextView style="@style/Label" android:layout_marginTop="4dp" android:text="Encrypted: it opens only with your user name and password." />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnBackup"
