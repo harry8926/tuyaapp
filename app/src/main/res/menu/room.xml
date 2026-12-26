@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/room_all_on" android:title="Turn all on" />
+    <item android:id="@+id/room_all_off" android:title="Turn all off" />
     <item android:id="@+id/room_rename" android:title="Rename room" />
     <item android:id="@+id/room_color" android:title="Room colour" />
     <item android:id="@+id/room_delete" android:title="Delete room" />
