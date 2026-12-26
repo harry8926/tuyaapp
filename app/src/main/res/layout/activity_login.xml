@@ -71,6 +71,17 @@
             android:textColor="?attr/appText"
             android:textColorHint="?attr/appMuted" />
 
+        <!-- Only when the Tuya keys are installed -->
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/switchTuya"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="Tuya account (needs internet)"
+            android:textColor="?attr/appText"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/loginError"
             android:layout_width="match_parent"

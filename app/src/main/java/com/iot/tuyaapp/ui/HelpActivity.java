@@ -29,7 +29,7 @@ public class HelpActivity extends BaseActivity {
             new Topic(R.drawable.ic_add, "Add a device",
                     "1. Open a room.\n"
                             + "2. Tap a device type in the bar at the bottom, or swipe it up.\n"
-                            + "3. In its properties, set the device ID: type it, choose it from your Tuya home, or tap \"Pair a new device\".\n"
+                            + "3. In its properties, set the device ID: type it, choose it from your Tuya home, or tap \"Pair a new device\". Without internet, tap \"Pair with your own keys\".\n"
                             + "\n"
                             + "To pair, put the device in pairing mode first. Its light then blinks fast.\n"
                             + "\n"
@@ -77,11 +77,25 @@ public class HelpActivity extends BaseActivity {
                             + "\n"
                             + "\"Signal log\" in the menu shows what the app sent and received."),
             new Topic(R.drawable.ic_person, "Account and internet",
-                    "Accounts of the \"Tuya Smart\" and \"Smart Life\" apps do not work here. Create a new account, and remove your devices from the other app first.\n"
+                    "An account needs only a user name and a password. It exists only on this phone and needs no internet. Keep the password safe: it cannot be reset.\n"
                             + "\n"
-                            + "A new account needs only a user name and a password. Keep the password safe: it cannot be reset. To sign in on another phone, that phone needs a SIM card or region of the same country.\n"
+                            + "The rest is only for apps that offer the switch \"Tuya account\" on the sign-in page:\n"
                             + "\n"
-                            + "You need internet to sign in, and to add, rename or delete paired devices. Mesh devices near the phone also work without internet, after your home was loaded once."),
+                            + "Accounts of the \"Tuya Smart\" and \"Smart Life\" apps do not work here. Create a new account, and remove your devices from the other app first.\n"
+                            + "\n"
+                            + "To sign in to the Tuya account on another phone, that phone needs a SIM card or region of the same country.\n"
+                            + "\n"
+                            + "A Tuya account needs internet to sign in, and to add, rename or delete its devices. Mesh devices near the phone also work without internet, after your home was loaded once."),
+            new Topic(R.drawable.ic_key, "Mesh keys: pair without internet",
+                    "The app can create its own keys and pair lamps, wall switches, relays and plugs with them, without internet and without Tuya. Then only phones with these keys can control the devices.\n"
+                            + "\n"
+                            + "• Pair: in the properties of a device, tap \"Pair with your own keys\".\n"
+                            + "• Back up: menu > \"Mesh keys\" > \"Back up to a file\". Choose an SD card, a USB stick or the phone's storage. Make a new backup after pairing a device.\n"
+                            + "• Another phone: tap \"Show QR code\" here and \"Scan QR code\" there.\n"
+                            + "\n"
+                            + "A backup or QR code opens only with the user name and password of the person who made it.\n"
+                            + "\n"
+                            + "Not every product accepts own keys. Only its standard functions work: on/off, brightness and warm/cold light."),
             new Topic(R.drawable.ic_settings, "App lock",
                     "In \"Settings\", turn on \"Ask for a PIN\". If your phone has a fingerprint set up, you can use it too.\n"
                             + "\n"

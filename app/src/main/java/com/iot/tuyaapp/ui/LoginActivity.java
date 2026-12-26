@@ -9,7 +9,9 @@ import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 
+import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.iot.tuyaapp.R;
+import com.iot.tuyaapp.data.LocalAccounts;
 import com.iot.tuyaapp.data.Session;
 import com.iot.tuyaapp.tuya.AccountName;
 import com.iot.tuyaapp.tuya.TuyaAccount;
@@ -17,7 +19,10 @@ import com.iot.tuyaapp.tuya.TuyaSdk;
 
 import java.util.Locale;
 
-/** Sign in with a Tuya account of this app, register one, or start the demo. */
+/**
+ * Sign in or create an account, or start the demo. Accounts exist only on this phone and need no internet and no Tuya
+ * keys. When the app was built with Tuya keys, a switch offers accounts in Tuya's cloud too.
+ */
 public class LoginActivity extends BaseActivity {
     /** Shown when the screen opens, e.g. that the login expired. */
     public static final String EXTRA_MESSAGE = "message";
@@ -31,12 +36,13 @@ public class LoginActivity extends BaseActivity {
 
     private EditText name, password;
     private TextView title, message, submit, switchMode;
+    private SwitchMaterial useTuya;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         session = new Session(this);
-        if (session.isDemo() || (session.currentUser() != null && TuyaAccount.isSignedIn())) {
+        if (session.isDemo() || session.isLocal() || (session.currentUser() != null && TuyaAccount.isSignedIn())) {
             openMain();
             return;
         }
@@ -49,6 +55,10 @@ public class LoginActivity extends BaseActivity {
         submit = findViewById(R.id.btnSubmit);
         switchMode = findViewById(R.id.btnSwitchMode);
 
+        useTuya = findViewById(R.id.switchTuya);
+        Ui.show(useTuya, TuyaSdk.isReady());
+        useTuya.setOnCheckedChangeListener((b, checked) -> setMode(mode));
+
         submit.setOnClickListener(v -> submit());
         switchMode.setOnClickListener(v -> setMode(mode == Mode.SIGN_IN ? Mode.REGISTER : Mode.SIGN_IN));
         findViewById(R.id.btnDemo).setOnClickListener(v -> {
@@ -57,10 +67,8 @@ public class LoginActivity extends BaseActivity {
         });
         setMode(savedInstanceState == null ? Mode.SIGN_IN : Mode.valueOf(savedInstanceState.getString(STATE_MODE)));
 
-        if (!TuyaSdk.isReady()) {
-            submit.setEnabled(false);
-            show(TuyaSdk.problem(), false);
-        } else if (getIntent().hasExtra(EXTRA_MESSAGE)) {
+        if (getIntent().hasExtra(EXTRA_MESSAGE)) { // from Tuya's cloud
+            useTuya.setChecked(true);
             show(getIntent().getStringExtra(EXTRA_MESSAGE), true);
         }
     }
@@ -76,10 +84,10 @@ public class LoginActivity extends BaseActivity {
         boolean register = m == Mode.REGISTER;
         title.setText(register ? "Create account" : "Welcome back");
         submit.setText(register ? "Create account" : "Sign in");
-        password.setHint(register ? "New password, 6-20 characters" : "Password");
+        password.setHint(register ? useTuya.isChecked() ? "New password, 6-20 characters" : "New password, " + LocalAccounts.MIN_PASSWORD + "+ characters" : "Password");
         switchMode.setText(register ? "I already have an account" : "New here? Create an account");
-        if (!TuyaSdk.isReady()) return;
-        if (register) show("Keep your password safe. It cannot be reset.", false);
+        if (register) show(useTuya.isChecked() ? "Keep your password safe. It cannot be reset."
+                : "The account exists only on this phone. Keep your password safe: it cannot be reset, and it also opens your key backup.", false);
         else message.setVisibility(View.GONE);
     }
 
@@ -98,6 +106,10 @@ public class LoginActivity extends BaseActivity {
             return;
         }
         if (isMissing(password, "a password")) return;
+        if (!useTuya.isChecked()) {
+            submitLocal(AccountName.userName(text(name)), password.getText().toString(), mode == Mode.REGISTER);
+            return;
+        }
         String country = phoneCountry();
         if (country.isEmpty()) {
             show("The country of this phone is unknown. Set a region in the phone's language settings.", true);
@@ -107,6 +119,19 @@ public class LoginActivity extends BaseActivity {
         String pass = password.getText().toString();
         if (mode == Mode.REGISTER) account.register(country, text(name), pass, this::signedIn);
         else account.signIn(country, text(name), pass, this::signedIn);
+    }
+
+    private void submitLocal(String user, String pass, boolean register) {
+        busy(true);
+        LocalAccounts accounts = new LocalAccounts(this);
+        new Thread(() -> {
+            String error = register ? accounts.create(user, pass) : accounts.check(user, pass);
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                if (error == null) session.startLocal(user);
+                signedIn(error);
+            });
+        }).start();
     }
 
     private void signedIn(String error) {

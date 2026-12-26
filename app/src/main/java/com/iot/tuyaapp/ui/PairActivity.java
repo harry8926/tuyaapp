@@ -47,11 +47,16 @@ import java.util.Locale;
  * paired over Bluetooth too. It asks for a Wi-Fi network only if a hub cannot work without one.
  */
 public class PairActivity extends BaseActivity implements DevicePairing.Listener {
-    private static final String EXTRA_DEVICE = "device_id";
+    private static final String EXTRA_DEVICE = "device_id", EXTRA_OWN = "own_keys";
 
     /** @param deviceId the tile that gets the new device's ID */
     public static Intent intent(Context c, String deviceId) {
         return new Intent(c, PairActivity.class).putExtra(EXTRA_DEVICE, deviceId);
+    }
+
+    /** Pairs with the app's own keys instead of Tuya's. */
+    public static Intent ownKeys(Context c, String deviceId) {
+        return intent(c, deviceId).putExtra(EXTRA_OWN, true);
     }
 
     private HomeRepository repo;
@@ -95,14 +100,16 @@ public class PairActivity extends BaseActivity implements DevicePairing.Listener
         controller = Controllers.get(this);
         DeviceType type = tile.type;
         boolean isHub = type == DeviceType.IR_HUB || type == DeviceType.GATEWAY;
-        pairing = controller.newPairing(this, isHub);
+        boolean own = getIntent().getBooleanExtra(EXTRA_OWN, false);
+        pairing = own ? Controllers.own(this).newPairing(this, type) : controller.newPairing(this, isHub);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
         toolbar.setTitle("Pair " + tile.name);
         ((ImageView) findViewById(R.id.pairIcon)).setImageResource(type.icon);
         ((TextView) findViewById(R.id.pairType)).setText(type.label);
-        ((TextView) findViewById(R.id.pairHint)).setText(howToPair(type));
+        ((TextView) findViewById(R.id.pairHint)).setText(howToPair(type)
+                + (own ? " If it belongs to another app, remove it there first." : ""));
         status = findViewById(R.id.scanStatus);
         scanProgress = findViewById(R.id.scanProgress);
         scanButton = findViewById(R.id.btnScan);

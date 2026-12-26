@@ -81,7 +81,7 @@
                     style="@style/Label"
                     android:layout_width="match_parent"
                     android:layout_marginTop="12dp"
-                    android:text="Device ID (Tuya)" />
+                    android:text="Device ID" />
 
                 <EditText
                     android:id="@+id/editTuyaId"
@@ -117,6 +117,16 @@
                     android:layout_marginTop="8dp"
                     android:text="Pair a new device"
                     android:textAllCaps="false" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPairOwn"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Pair with your own keys (no internet)"
+                    android:textAllCaps="false"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <LinearLayout

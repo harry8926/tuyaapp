@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.AtomicFile;
 import android.util.Log;
 
+import com.iot.tuyaapp.mesh.MeshKeys;
 import com.iot.tuyaapp.model.Alarm;
 import com.iot.tuyaapp.model.Caps;
 import com.iot.tuyaapp.model.Device;
@@ -298,6 +299,14 @@ public final class HomeRepository {
         return r;
     }
 
+    /** Adds a device from a key backup, in the room it had there. */
+    public void importDevice(Device d, String roomName) {
+        d.id = newId();
+        d.added = true;
+        place(d, roomName.trim().isEmpty() ? getRooms().get(0).id : roomNamed(roomName.trim()).id);
+        notifyChanged();
+    }
+
     /**
      * Makes the home contain these devices, as Tuya reports them, and no others except those the user added. The user's own settings (room,
      * order, alarm limits) of known devices stay. New devices go to the room they have in the Tuya home.
@@ -319,7 +328,7 @@ public final class HomeRepository {
             evaluateAlarms(d);
         }
         for (Device d : getAllDevices()) {
-            if (d.tuyaId.isEmpty() || ids.contains(d.tuyaId)) continue;
+            if (d.tuyaId.isEmpty() || ids.contains(d.tuyaId) || MeshKeys.isOwnId(d.tuyaId)) continue; // Tuya does not know own-key devices
             if (d.added) {
                 d.online = false;
             } else {

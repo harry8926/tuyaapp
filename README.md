@@ -14,7 +14,8 @@ Everything needed to build it is in this folder. No internet is used for buildin
 
 Result: `app/build/outputs/apk/debug/app-debug.apk`. Install it with `adb install -r app-debug.apk`.
 
-Without keys (section 2) only **the demo** works: a home with example devices, no account, no internet, no Bluetooth.
+Without Tuya keys (section 2) you can create an **account on the phone** and pair devices with the app's **own mesh keys** (section 9),
+without internet. There is also **the demo**: a home with example devices, no account, no internet, no Bluetooth.
 
 On another PC, copy this folder, a JDK 11 and the Android SDK (`/home/harry/iot/deps`), and set `sdk.dir` in `local.properties`.
 
@@ -46,12 +47,16 @@ Prices, according to the README of Tuya's SDK sample: the Development edition is
 ## 3. Use
 
 1. Tap *Continue* on the start screen, then choose *Create account*. When you are signed in, *Continue* opens your home.
-   A new account needs only a user name and a password. **The password cannot be reset**, because Tuya has no e-mail address or phone
-   number for it. The app does not ask for the country, but Tuya needs it: it is taken from the
+   An account needs only a user name and a password. It exists only on this phone and needs neither internet nor Tuya keys.
+   **The password cannot be reset.**
+
+   If the app was built with Tuya keys, the switch *Tuya account (needs internet)* offers accounts in Tuya's cloud too. They are
+   needed for sensors, curtain motors and IR hubs. The app does not ask for the country, but Tuya needs it: it is taken from the
    SIM card or the phone's region. Another phone can sign in only if it has the same country.
    Accounts of the "Tuya Smart" / "Smart Life" apps do **not** work here: every SDK app has its own users. A device that is already in one of those apps must be removed there first.
 2. Open a room, then tap a device type in the bar at the bottom, or swipe it up. The device is added at once, without a search.
 3. Its **properties** open. Set the **device ID**: type it, tap *Choose from my Tuya home*, or tap *Pair a new device*.
+   Without internet: *Pair with your own keys*.
    To pair, put the device in pairing mode (its light blinks fast) and tap it in the list.
 4. Tap a tile to control the device. The round button on a tile switches it on or off. The pencil opens the properties.
 
@@ -65,6 +70,7 @@ Prices, according to the README of Tuya's SDK sample: the Development edition is
 | Move or delete devices | In the room, hold and drag a device to move it. To delete, tap the pencil at the top, select devices and tap the waste bin |
 | Change font size (4) or colour theme (6: five dark ones and White) | Menu > *Settings* |
 | Lock the app with a PIN or fingerprint | Menu > *Settings* > *App lock*. Works without internet. *Forgot PIN?* signs you out |
+| Create, back up, share or import the mesh keys | Menu > *Mesh keys* (section 9) |
 | Read short instructions in the app | Menu > *Help* |
 
 The logo at the top of the menu is `app/src/main/res/drawable/logo.xml`. To use your own picture, delete that file and put a
@@ -102,8 +108,9 @@ Infrared is one-way: the app shows what it sent last, not what the appliance rea
 
 | Works without internet | Needs internet |
 |---|---|
-| Building the app | Creating an account, signing in |
-| The demo | Adding, renaming and removing devices |
+| Building the app | Creating a Tuya account, signing in to it |
+| The demo | Adding, renaming and removing devices of a Tuya account |
+| An account on the phone; pairing and controlling devices with own keys (section 9) | |
 | Switching mesh devices near the phone, after the home was loaded once | Loading the home the first time |
 | Controlling a paired IR hub that is connected by Bluetooth | Pairing an IR hub |
 | | Control from far away (also needs a Tuya Mesh gateway) |
@@ -117,6 +124,7 @@ Infrared is one-way: the app shows what it sent last, not what the appliance rea
 | `tuya/TuyaBlePairing` | pairs IR hubs and gateways over Bluetooth |
 | `ir/` | makes the infrared signals (`IrEncoder`) and sends them through the hub (`IrSender`) |
 | `tuya/DpMapper` | translates Tuya's data points ("switch_1", "bright_value_v2") to the app's devices |
+| `mesh/` | the app's own Bluetooth Mesh: keys, encryption, pairing, control, backup (section 9) |
 | `demo/` | the same functions without real devices |
 | `control/` | the interfaces both share; `Controllers` chooses Tuya or demo |
 | `data/`, `model/` | rooms, devices and alarms, stored on the phone |
@@ -144,6 +152,8 @@ Demo on an x86 emulator: `./gradlew --offline assembleDebug -PnoNative` (Tuya ha
 - Alarms only work while the app is running.
 
 ## 7. How the app talks to a device (Bluetooth protocol)
+
+This section is about devices of a Tuya account; for own keys see section 9.
 
 The protocol is **Bluetooth Mesh** (also called "SIG Mesh"), which runs on top of Bluetooth Low Energy (BLE).
 The app never builds Bluetooth packets itself: it gives Tuya's SDK a small JSON text, and the SDK does the rest.
@@ -264,3 +274,43 @@ Two layouts of data points are supported; `DpMapper` recognises them by the code
 
 Source: the open-source project [tinytuya](https://github.com/jasonacox/tinytuya), `Contrib/IRRemoteControlDevice.py`.
 `IrEncoderTest` checks 55,440 signals against the C code of our own hub firmware, which was checked with the IRremoteESP8266 library.
+
+## 9. Own mesh keys (no internet, no Tuya)
+
+The app creates the keys of its own Bluetooth Mesh network: a network key and an application key, both random numbers. It gives them to
+a device when it is paired. After that only phones with these keys can control the device.
+
+- **Pair**: *Properties* of a lamp, wall switch, relay or plug > *Pair with your own keys*. The keys are created at the first pairing, or
+  with menu > *Mesh keys* > *Create keys*.
+- **Back up to a file**: Android asks for the place: phone storage, SD card or USB stick. Make a new backup after pairing a device.
+- **Another phone**: *Show QR code* here, *Scan QR code* there. A home with many devices needs several codes.
+- **Import**: from a file, with the camera, or from pictures of the codes. Devices and their rooms are added to the home.
+
+**Who may do it**: an export asks for the password of the signed-in user. A backup or QR code opens only with the user name *and* the
+password of the person who made it. Whoever has both and the code can control the devices, and cannot be locked out again without
+resetting the devices and pairing them with new keys.
+
+### Limits
+
+- **Never tried with real devices.** Tuya does not say whether its products accept keys of another app. Try one device first.
+- Only the standard functions: on/off (also several switches in one device), brightness, warm/neutral/cold. No timers, power
+  use, sensors, curtains or IR hubs: those need Tuya's own messages.
+- The device proves nothing with a code during pairing, because it has no display. An attacker with special equipment nearby could
+  interfere in these seconds.
+- A device switched by hand shows its new state in the app after up to 30 seconds.
+- The keys are in the app's private storage, not encrypted there. Removing the app deletes them.
+- A deleted device that does not answer must be reset with its button.
+
+### Format of a backup
+
+`TMK1`, 16 bytes salt, 12 bytes nonce, then the compressed keys in AES-256-GCM. The AES key is PBKDF2-HMAC-SHA256 with 200,000 rounds
+of the user name in small letters, a line feed, and the password. A QR code holds `TMK1:id:number/count:` and a part of these bytes as Base64.
+
+Every phone has its own address in the network and its own message counter, so a backup contains neither.
+
+### Code and tests
+
+`mesh/MeshCrypto`, `Provisioner` (pairing), `MeshNetwork` (messages), `KeyBackup` and `MeshKeys` have no Android calls. `MeshCryptoTest`
+compares them with the sample data of the Bluetooth Mesh specification; `MeshNetworkTest` pairs and controls a simulated lamp, also with lost
+packets. `MeshConnection`, `MeshScan`, `MeshPairing` and `MeshController` do the Bluetooth part. QR codes: `app/libs/zxing-core-3.0.1.jar`
+(ZXing, Apache License 2.0).

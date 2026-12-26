@@ -13,6 +13,10 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Fingerprint for the app lock. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Scanning the QR code with mesh keys. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
     <!-- No backup: the app keeps the Tuya login and device keys in its private storage. -->
@@ -76,6 +80,19 @@
         <activity
             android:name=".ui.DeviceEditActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.MeshKeysActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.QrShowActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.QrScanActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <activity
             android:name=".ui.HelpActivity"

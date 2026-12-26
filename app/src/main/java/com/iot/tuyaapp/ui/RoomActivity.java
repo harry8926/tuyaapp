@@ -31,6 +31,7 @@ import com.iot.tuyaapp.control.Controllers;
 import com.iot.tuyaapp.data.HomeRepository;
 import com.iot.tuyaapp.ir.IrSender;
 import com.iot.tuyaapp.model.Caps;
+import com.iot.tuyaapp.mesh.MeshKeys;
 import com.iot.tuyaapp.model.Device;
 import com.iot.tuyaapp.model.DeviceType;
 import com.iot.tuyaapp.model.Room;
@@ -391,6 +392,7 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         Dialogs.confirm(c, "Remove " + d.name + "?",
                 d.isRemote() ? "Its learned buttons are deleted."
                         : !d.isSetUp() ? "It has no device ID yet."
+                        : MeshKeys.isOwnId(d.tuyaId) ? "The device forgets your keys and can be paired again. Its alarm history is deleted."
                         : "The device leaves your Tuya home and can be paired again. Its alarm history is deleted.", "Remove",
                 () -> Controllers.get(c).remove(d, error -> {
                     if (error != null) {

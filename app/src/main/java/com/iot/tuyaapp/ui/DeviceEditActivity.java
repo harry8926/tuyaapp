@@ -17,8 +17,10 @@ import com.iot.tuyaapp.R;
 import com.iot.tuyaapp.control.Controllers;
 import com.iot.tuyaapp.control.DeviceController;
 import com.iot.tuyaapp.data.HomeRepository;
+import com.iot.tuyaapp.data.Session;
 import com.iot.tuyaapp.ir.IrEncoder;
 import com.iot.tuyaapp.ir.IrSender;
+import com.iot.tuyaapp.mesh.MeshController;
 import com.iot.tuyaapp.model.Device;
 import com.iot.tuyaapp.model.DeviceType;
 import com.iot.tuyaapp.model.Room;
@@ -75,6 +77,7 @@ public class DeviceEditActivity extends BaseActivity {
         reversed = findViewById(R.id.editReversed);
         findViewById(R.id.btnChoose).setOnClickListener(v -> chooseId());
         findViewById(R.id.btnPair).setOnClickListener(v -> pair());
+        findViewById(R.id.btnPairOwn).setOnClickListener(v -> pairOwn());
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
         findViewById(R.id.btnRemove).setOnClickListener(v -> {
             if (device() != null) RoomActivity.confirmRemove(this, device(), this::finish);
@@ -122,6 +125,11 @@ public class DeviceEditActivity extends BaseActivity {
 
         Ui.show(findViewById(R.id.sectionId), !d.isRemote());
         tuyaId.setText(d.tuyaId);
+        Session session = new Session(this);
+        boolean ownPossible = !session.isDemo() && MeshController.supports(d.type);
+        Ui.show(findViewById(R.id.btnPairOwn), ownPossible);
+        Ui.show(findViewById(R.id.btnPair), !session.isLocal());
+        ((TextView) findViewById(R.id.btnChoose)).setText(session.isLocal() ? "Choose from my paired devices" : "Choose from my Tuya home");
         Ui.show(reversed, d.type == DeviceType.CURTAIN_MOTOR);
         reversed.setChecked(d.curtainReversed);
         Ui.show(findViewById(R.id.sectionIr), d.isRemote());
@@ -129,7 +137,10 @@ public class DeviceEditActivity extends BaseActivity {
         boolean hasBrands = d.type == DeviceType.AIR_CONDITIONER || sender.brands(d.type).length() > 0;
         Ui.show(findViewById(R.id.sectionBrand), hasBrands);
         if (hasBrands) showBrands(d);
-        message.setText(!d.isRemote() && !d.isSetUp() ? "Set the device ID: type it, choose it from your Tuya home, or pair a new device." : "");
+        message.setText(d.isRemote() || d.isSetUp() ? ""
+                : !session.isLocal() ? "Set the device ID: type it, choose it from your Tuya home, or pair a new device."
+                : ownPossible ? "Pair a new device, or choose one that is already paired."
+                : "This kind of device needs a Tuya account. Without one, lamps, wall switches, relays and plugs can be paired.");
     }
 
     private void showHubs(Device d) {
@@ -178,7 +189,8 @@ public class DeviceEditActivity extends BaseActivity {
     private void chooseId() {
         List<Device> list = controller.homeDevices();
         if (list.isEmpty()) {
-            message.setText("Your Tuya home has no devices yet, or it is not loaded. Pair a new device first.");
+            message.setText(new Session(this).isLocal() ? "There are no paired devices yet. Pair a new device first."
+                    : "Your Tuya home has no devices yet, or it is not loaded. Pair a new device first.");
             return;
         }
         String[] items = new String[list.size()];
@@ -188,7 +200,7 @@ public class DeviceEditActivity extends BaseActivity {
             items[i] = d.name + " (" + d.type.label + ")\n" + d.tuyaId
                     + (used == null ? "" : used.id.equals(deviceId) ? " · this device" : " · in use: " + used.name);
         }
-        new AlertDialog.Builder(this).setTitle("Devices in my Tuya home")
+        new AlertDialog.Builder(this).setTitle("My paired devices")
                 .setItems(items, (dialog, i) -> {
                     tuyaId.setText(list.get(i).tuyaId);
                     message.setText("Tap Save to use this ID.");
@@ -200,6 +212,12 @@ public class DeviceEditActivity extends BaseActivity {
         saveSettings();
         pairing = true;
         startActivity(PairActivity.intent(this, deviceId));
+    }
+
+    private void pairOwn() {
+        saveSettings();
+        pairing = true;
+        startActivity(PairActivity.ownKeys(this, deviceId));
     }
 
     // ------------------------------------------------------------------ saving

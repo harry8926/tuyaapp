@@ -69,7 +69,7 @@ public class LockActivity extends BaseActivity {
         View forgot = findViewById(R.id.lockForgot);
         Ui.show(forgot, mode != CHOOSE);
         forgot.setOnClickListener(v -> Dialogs.confirm(this, "Forgot the PIN?",
-                "You will be signed out and the app lock is turned off. Sign in again with your password; this needs internet.",
+                "You will be signed out and the app lock is turned off. Sign in again with your password. A Tuya account needs internet for that.",
                 "Sign out", () -> MainActivity.signOut(this)));
         title.setText(mode == CHOOSE ? "Choose a PIN" : "Enter your PIN");
         if (mode == CHOOSE) message.setText(AppLock.MIN_DIGITS + " to " + AppLock.MAX_DIGITS + " digits");

@@ -21,21 +21,17 @@ public final class TuyaSdk {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     /** Why Tuya cannot be used, for the user; null when it is ready. */
-    private static String problem = "Tuya has not been started.";
+    private static boolean ready;
 
     public static void init(Application app) {
-        if (!hasKeys(app)) {
-            problem = "This APK was built without Tuya keys (see README.md). Only the demo works.";
-            return;
-        }
+        if (!hasKeys(app)) return; // accounts on this phone and the demo work without them
         try {
             ThingHomeSdk.init(app);
             ThingHomeSdk.setDebugMode(BuildConfig.DEBUG);
             ThingHomeSdk.setOnNeedLoginListener(context -> onMain(() -> sessionExpired(app)));
-            problem = null;
+            ready = true;
         } catch (Throwable e) { // UnsatisfiedLinkError on phones without ARM support is not an Exception
             Log.e(TAG, "Tuya SDK did not start", e);
-            problem = "Tuya's SDK did not start on this phone: " + e.getClass().getSimpleName();
         }
     }
 
@@ -54,11 +50,7 @@ public final class TuyaSdk {
     }
 
     public static boolean isReady() {
-        return problem == null;
-    }
-
-    public static String problem() {
-        return problem;
+        return ready;
     }
 
     /** The SDK's answers arrive on different threads; the app's data belongs to the main thread. */
@@ -74,7 +66,7 @@ public final class TuyaSdk {
     /** Tuya ended the login (password changed, signed in elsewhere, ...). */
     private static void sessionExpired(Application app) {
         Session session = new Session(app);
-        if (session.currentUser() == null || session.isDemo()) return;
+        if (session.currentUser() == null || session.isDemo() || session.isLocal()) return;
         Controllers.reset();
         HomeRepository.get(app).close();
         session.end();

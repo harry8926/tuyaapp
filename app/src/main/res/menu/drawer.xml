@@ -9,6 +9,7 @@
         <item android:id="@+id/drawer_add_room" android:icon="@drawable/ic_add" android:title="Add room" />
         <item android:id="@+id/drawer_signal_log" android:icon="@drawable/ic_bluetooth" android:title="Signal log" />
         <item android:id="@+id/drawer_manage_rooms" android:icon="@drawable/ic_edit" android:title="Manage rooms" />
+        <item android:id="@+id/drawer_mesh_keys" android:icon="@drawable/ic_key" android:title="Mesh keys" />
         <item android:id="@+id/drawer_settings" android:icon="@drawable/ic_settings" android:title="Settings" />
         <item android:id="@+id/drawer_help" android:icon="@drawable/ic_help" android:title="Help" />
         <item android:id="@+id/drawer_sign_out" android:icon="@drawable/ic_logout" android:title="Sign out" />

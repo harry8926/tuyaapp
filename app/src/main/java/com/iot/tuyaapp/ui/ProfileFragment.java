@@ -35,7 +35,8 @@ public class ProfileFragment extends Fragment {
         ((TextView) view.findViewById(R.id.avatar)).setText(
                 display.isEmpty() ? "?" : display.substring(0, 1).toUpperCase(Locale.ROOT));
         ((TextView) view.findViewById(R.id.profileName)).setText(display);
-        ((TextView) view.findViewById(R.id.profileUser)).setText(session.isDemo() ? "Demo without an account" : "Tuya account");
+        ((TextView) view.findViewById(R.id.profileUser)).setText(session.isDemo() ? "Demo without an account"
+                : session.isLocal() ? "Account on this phone, no internet" : "Tuya account");
         ((TextView) view.findViewById(R.id.profileStats)).setText(String.format(Locale.US,
                 "%d rooms · %d devices · %d new alarms",
                 repo.getRooms().size(), repo.getAllDevices().size(), repo.unacknowledgedCount()));

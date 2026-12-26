@@ -46,7 +46,7 @@ public class MainActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         Session session = new Session(this);
         String user = session.currentUser();
-        if (user == null || (!session.isDemo() && !TuyaAccount.isSignedIn())) {
+        if (user == null || (!session.isDemo() && !session.isLocal() && !TuyaAccount.isSignedIn())) {
             startActivity(new Intent(this, LoginActivity.class));
             finish();
             return;
@@ -166,6 +166,9 @@ public class MainActivity extends BaseActivity {
             } else if (id == R.id.drawer_manage_rooms) {
                 startActivity(ManageRoomsActivity.intent(this));
                 return false;
+            } else if (id == R.id.drawer_mesh_keys) {
+                startActivity(MeshKeysActivity.intent(this));
+                return false;
             } else if (id == R.id.drawer_settings) {
                 startActivity(SettingsActivity.intent(this));
                 return false;
@@ -212,7 +215,7 @@ public class MainActivity extends BaseActivity {
         Session session = new Session(from);
         Controllers.reset();
         HomeRepository.get(from).close();
-        if (!session.isDemo()) TuyaAccount.signOut();
+        if (!session.isDemo() && !session.isLocal()) TuyaAccount.signOut();
         session.end();
         new AppLock(from).clear();
         from.startActivity(new Intent(from, LoginActivity.class)
