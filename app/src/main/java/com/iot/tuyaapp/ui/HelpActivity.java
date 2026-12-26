@@ -79,7 +79,7 @@ public class HelpActivity extends BaseActivity {
             new Topic(R.drawable.ic_person, "Account and internet",
                     "Accounts of the \"Tuya Smart\" and \"Smart Life\" apps do not work here. Create a new account, and remove your devices from the other app first.\n"
                             + "\n"
-                            + "A new account needs only a user name and a password. Keep the password safe: it cannot be reset. To sign in on another phone, use the same country calling code.\n"
+                            + "A new account needs only a user name and a password. Keep the password safe: it cannot be reset. To sign in on another phone, that phone needs a SIM card or region of the same country.\n"
                             + "\n"
                             + "You need internet to sign in, and to add, rename or delete paired devices. Mesh devices near the phone also work without internet, after your home was loaded once."),
             new Topic(R.drawable.ic_settings, "App lock",

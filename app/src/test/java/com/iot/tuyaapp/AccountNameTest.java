@@ -10,15 +10,6 @@ import org.junit.Test;
 
 public class AccountNameTest {
     @Test
-    public void tellsAccountKindsApart() {
-        assertEquals(AccountName.Kind.EMAIL, AccountName.kindOf("someone@example.com"));
-        assertEquals(AccountName.Kind.PHONE, AccountName.kindOf("13800000000"));
-        assertEquals(AccountName.Kind.PHONE, AccountName.kindOf("+86 138-0000"));
-        assertEquals(AccountName.Kind.USER_NAME, AccountName.kindOf("anna"));
-        assertEquals(AccountName.Kind.USER_NAME, AccountName.kindOf("a1234567"));
-    }
-
-    @Test
     public void checksUserNames() {
         for (String ok : new String[]{"anna", "Anna_2", " my.home-1 ", "abc"}) assertTrue(ok, AccountName.isUserName(ok));
         for (String bad : new String[]{"", "ab", "1abc", "a b c", "a@b.c", "12345", "abcdefghijklmnopqrstuvwxyz1234567"})

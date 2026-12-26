@@ -57,7 +57,6 @@ public class DeviceDetailActivity extends BaseActivity implements HomeRepository
     private TextView curtainValue;
     private MaterialButtonToggleGroup groupCct;
     private EditText editMin, editMax;
-    private TextView macValue, roomValue, typeValue, modelValue, idValue;
     private LinearLayout deviceAlarms, gangRows;
 
     @Override
@@ -132,11 +131,6 @@ public class DeviceDetailActivity extends BaseActivity implements HomeRepository
         groupCct = findViewById(R.id.groupCct);
         editMin = findViewById(R.id.editMin);
         editMax = findViewById(R.id.editMax);
-        macValue = findViewById(R.id.macValue);
-        roomValue = findViewById(R.id.roomValue);
-        typeValue = findViewById(R.id.typeValue);
-        modelValue = findViewById(R.id.modelValue);
-        idValue = findViewById(R.id.idValue);
         deviceAlarms = findViewById(R.id.deviceAlarms);
     }
 
@@ -199,8 +193,7 @@ public class DeviceDetailActivity extends BaseActivity implements HomeRepository
         });
         findViewById(R.id.btnSaveLimits).setOnClickListener(v -> saveLimits());
 
-        findViewById(R.id.btnLog).setOnClickListener(v -> startActivity(SignalLogActivity.intent(this, deviceId)));
-        findViewById(R.id.btnMoveRoom).setOnClickListener(v -> moveToRoom());
+        findViewById(R.id.btnInfo).setOnClickListener(v -> showInfo());
         findViewById(R.id.btnDelete).setOnClickListener(v -> {
             Device d = device();
             if (d != null) RoomActivity.confirmRemove(this, d, this::finish);
@@ -224,6 +217,27 @@ public class DeviceDetailActivity extends BaseActivity implements HomeRepository
         } catch (NumberFormatException e) {
             Toast.makeText(this, "Enter numbers, for example 18 and 28", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void showInfo() {
+        Device d = device();
+        if (d == null) return;
+        Room room = repo.getRoom(d.roomId);
+        View v = getLayoutInflater().inflate(R.layout.dialog_device_info, null);
+        ((TextView) v.findViewById(R.id.macValue)).setText(d.mac.isEmpty() ? "-" : d.mac);
+        ((TextView) v.findViewById(R.id.roomValue)).setText(room == null ? "-" : room.name);
+        ((TextView) v.findViewById(R.id.typeValue)).setText(d.type.label);
+        ((TextView) v.findViewById(R.id.modelValue)).setText(d.model.isEmpty() ? "-" : d.model);
+        ((TextView) v.findViewById(R.id.idValue)).setText((d.link.isEmpty() ? "" : d.link + " · ") + (d.tuyaId.isEmpty() ? "not set" : d.tuyaId));
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Device info").setView(v).setPositiveButton("Close", null).show();
+        v.findViewById(R.id.btnLog).setOnClickListener(b -> {
+            dialog.dismiss();
+            startActivity(SignalLogActivity.intent(this, deviceId));
+        });
+        v.findViewById(R.id.btnMoveRoom).setOnClickListener(b -> {
+            dialog.dismiss();
+            moveToRoom();
+        });
     }
 
     private void moveToRoom() {
@@ -312,12 +326,6 @@ public class DeviceDetailActivity extends BaseActivity implements HomeRepository
         show(tempLimits, d.has(Caps.TEMP));
         if (!editMin.hasFocus()) editMin.setText(String.format(Locale.US, "%.1f", d.tempMin));
         if (!editMax.hasFocus()) editMax.setText(String.format(Locale.US, "%.1f", d.tempMax));
-
-        macValue.setText(d.mac.isEmpty() ? "-" : d.mac);
-        roomValue.setText(room == null ? "-" : room.name);
-        typeValue.setText(d.type.label);
-        modelValue.setText(d.model);
-        idValue.setText((d.link.isEmpty() ? "" : d.link + " · ") + (d.tuyaId.isEmpty() ? "not set" : d.tuyaId));
 
         fillAlarms(d);
         binding = false;

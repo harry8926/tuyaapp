@@ -6,9 +6,6 @@ import java.util.Map;
 
 /** What a person types as account name, and the calling code of a country. Has no Android or SDK calls, so it is tested on the PC. */
 public final class AccountName {
-    public enum Kind {EMAIL, PHONE, USER_NAME}
-
-    /** Starts with a letter, so it is never taken for a phone number. */
     private static final String USER_NAME = "[a-z][a-z0-9._-]{2,31}";
     public static final String RULE = "Use 3 to 32 letters, digits, dots, hyphens or underscores in the user name. It starts with a letter.";
 
@@ -39,11 +36,6 @@ public final class AccountName {
             String[] part = line.split(" ");
             for (int i = 1; i < part.length; i++) BY_COUNTRY.put(part[i], part[0]);
         }
-    }
-
-    public static Kind kindOf(String account) {
-        if (account.contains("@")) return Kind.EMAIL;
-        return account.matches("[+0-9][0-9 ()-]*") ? Kind.PHONE : Kind.USER_NAME;
     }
 
     /** User names are the same in capitals and small letters. */

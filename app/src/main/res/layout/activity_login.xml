@@ -43,29 +43,6 @@
             android:textSize="28sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/labelCountry"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/inputCountry"
-            android:text="Country calling code"
-            android:textColor="?attr/appMuted"
-            android:textSize="13sp" />
-
-        <EditText
-            android:id="@+id/inputCountry"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="4dp"
-            android:importantForAutofill="no"
-            android:background="@drawable/bg_input"
-            android:hint="e.g. 86"
-            android:inputType="number"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:textColor="?attr/appText"
-            android:textColorHint="?attr/appMuted" />
-
         <EditText
             android:id="@+id/inputAccount"
             android:layout_width="match_parent"
@@ -73,8 +50,8 @@
             android:layout_marginTop="12dp"
             android:autofillHints="username"
             android:background="@drawable/bg_input"
-            android:hint="E-mail or phone number"
-            android:inputType="textEmailAddress"
+            android:hint="User name"
+            android:inputType="textVisiblePassword"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:textColor="?attr/appText"
@@ -93,38 +70,6 @@
             android:paddingEnd="16dp"
             android:textColor="?attr/appText"
             android:textColorHint="?attr/appMuted" />
-
-        <LinearLayout
-            android:id="@+id/rowCode"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/inputCode"
-                android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_input"
-                android:hint="Verification code"
-                android:importantForAutofill="no"
-                android:inputType="number"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:textColor="?attr/appText"
-                android:textColorHint="?attr/appMuted" />
-
-            <Button
-                android:id="@+id/btnSendCode"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="52dp"
-                android:layout_marginStart="8dp"
-                android:text="Send code"
-                android:textAllCaps="false" />
-        </LinearLayout>
 
         <TextView
             android:id="@+id/loginError"
@@ -151,16 +96,6 @@
             android:gravity="center"
             android:padding="8dp"
             android:textColor="?attr/colorPrimary"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/btnForgot"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:padding="8dp"
-            android:text="Forgot password?"
-            android:textColor="?attr/appMuted"
             android:textSize="14sp" />
 
         <com.google.android.material.button.MaterialButton
