@@ -1,0 +1,92 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Keys and signing come from local.properties, which is not committed.
+def local = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) localFile.withInputStream { local.load(it) }
+
+android {
+    compileSdkVersion 30
+    buildToolsVersion "30.0.3"
+
+    defaultConfig {
+        applicationId 'com.iot.tuyaapp'
+        minSdkVersion 29
+        targetSdkVersion 29
+        versionCode 1
+        versionName '1.0'
+        manifestPlaceholders = [
+                TUYA_APP_KEY   : local.getProperty('appKey', '').trim(),
+                TUYA_APP_SECRET: local.getProperty('appSecret', '').trim(),
+        ]
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a'   // Tuya ships no x86 libraries
+        }
+    }
+
+    // Tuya checks the SHA-256 of the certificate that signed the app: register it on the platform.
+    signingConfigs {
+        if (local.getProperty('keystore')) {
+            own {
+                storeFile rootProject.file(local.getProperty('keystore'))
+                storePassword local.getProperty('keystorePassword')
+                keyAlias local.getProperty('keyAlias')
+                keyPassword local.getProperty('keyPassword', local.getProperty('keystorePassword'))
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (signingConfigs.findByName('own')) signingConfig signingConfigs.own
+        }
+        release {
+            minifyEnabled false
+            if (signingConfigs.findByName('own')) signingConfig signingConfigs.own
+        }
+    }
+
+    packagingOptions {
+        // -PnoNative: demo-only APK for x86 emulators, where Tuya's ARM libraries cannot be installed.
+        if (project.hasProperty('noNative')) {
+            exclude '**/*.so'
+        } else {
+            pickFirst 'lib/*/libc++_shared.so'
+            pickFirst 'lib/*/liblog.so'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true   // org.json in the model classes
+    }
+
+    lintOptions {
+        checkReleaseBuilds false
+    }
+}
+
+configurations.all {
+    exclude group: 'com.thingclips.smart', module: 'thingsmart-modularCampAnno'
+}
+
+dependencies {
+    // The security library made for your app: download it from the Tuya platform and put the .aar here.
+    implementation fileTree(dir: 'libs', include: ['*.aar'])
+
+    implementation 'com.thingclips.smart:thingsmart:5.1.0'
+    implementation 'com.alibaba:fastjson:1.1.67.android'
+    implementation 'com.squareup.okhttp3:okhttp-urlconnection:3.14.9'
+
+    implementation 'androidx.appcompat:appcompat:1.3.1'
+    implementation 'com.google.android.material:material:1.4.0'
+    implementation 'androidx.recyclerview:recyclerview:1.2.1'
+
+    testImplementation 'junit:junit:4.13.2'
+}

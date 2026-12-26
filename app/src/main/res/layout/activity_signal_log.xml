@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/appBackground"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:navigationContentDescription="Back"
+        app:navigationIcon="@drawable/ic_back"
+        app:title="Signal log"
+        app:titleTextColor="@android:color/white" />
+
+    <TextView
+        android:id="@+id/signalSubtitle"
+        style="@style/Label"
+        android:layout_width="match_parent"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:text="Commands sent (→) to and reports received (←) from devices, with Tuya&apos;s data points (number: value)." />
+
+    <TextView
+        android:id="@+id/signalEmpty"
+        style="@style/Label"
+        android:layout_width="match_parent"
+        android:gravity="center"
+        android:padding="32dp"
+        android:text="Nothing yet. Switch a device on or off, or wait for a sensor report."
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/signalList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="12dp" />
+</LinearLayout>

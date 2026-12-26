@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.iot.tuyaapp">
+
+    <!-- Bluetooth LE scan on Android 10 (targetSdk 29): legacy Bluetooth permissions plus fine location. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- To suggest the phone's Wi-Fi network when a hub needs one. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+
+    <!-- No backup: the app keeps the Tuya login and device keys in its private storage. -->
+    <application
+        android:name=".App"
+        tools:replace="android:allowBackup,android:supportsRtl"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SmartHome">
+
+        <!-- From local.properties; empty = demo only. -->
+        <meta-data android:name="THING_SMART_APPKEY" android:value="${TUYA_APP_KEY}" />
+        <meta-data android:name="THING_SMART_SECRET" android:value="${TUYA_APP_SECRET}" />
+
+        <activity
+            android:name=".ui.LoginActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
+
+        <activity
+            android:name=".ui.DeviceDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.ManageRoomsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.RoomActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.SignalLogActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.PairActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.IrRemoteActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.DeviceEditActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false" />
+    </application>
+</manifest>

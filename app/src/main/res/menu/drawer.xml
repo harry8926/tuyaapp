@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:id="@+id/drawer_tabs" android:checkableBehavior="single">
+        <item android:id="@+id/drawer_rooms" android:icon="@drawable/ic_rooms" android:title="Rooms" />
+        <item android:id="@+id/drawer_alarms" android:icon="@drawable/ic_bell" android:title="Alarms" />
+        <item android:id="@+id/drawer_profile" android:icon="@drawable/ic_person" android:title="Profile" />
+    </group>
+    <group android:id="@+id/drawer_actions">
+        <item android:id="@+id/drawer_add_room" android:icon="@drawable/ic_add" android:title="Add room" />
+        <item android:id="@+id/drawer_signal_log" android:icon="@drawable/ic_bluetooth" android:title="Signal log" />
+        <item android:id="@+id/drawer_manage_rooms" android:icon="@drawable/ic_edit" android:title="Manage rooms" />
+        <item android:id="@+id/drawer_settings" android:icon="@drawable/ic_settings" android:title="Settings" />
+        <item android:id="@+id/drawer_sign_out" android:icon="@drawable/ic_logout" android:title="Sign out" />
+    </group>
+</menu>

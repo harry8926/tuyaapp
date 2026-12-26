@@ -1,0 +1,45 @@
+package com.iot.tuyaapp.data;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import com.iot.tuyaapp.R;
+
+/** Font size and colour theme, the same for every user of this phone. */
+public final class AppSettings {
+    public static final float[] FONT_SCALES = {0.85f, 1f, 1.15f, 1.3f};
+    public static final String[] THEME_NAMES = {"Orange", "Blue", "Green", "Purple", "Pink"};
+    private static final int[] THEMES = {R.style.Theme_SmartHome, R.style.Theme_SmartHome_Blue, R.style.Theme_SmartHome_Green,
+            R.style.Theme_SmartHome_Purple, R.style.Theme_SmartHome_Pink};
+
+    private static final String KEY_FONT = "font";
+    private static final String KEY_THEME = "theme";
+
+    private final SharedPreferences prefs;
+
+    public AppSettings(Context context) {
+        prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE);
+    }
+
+    /** Index in {@link #FONT_SCALES}. */
+    public int font() {
+        return Math.max(0, Math.min(FONT_SCALES.length - 1, prefs.getInt(KEY_FONT, 1)));
+    }
+
+    public void setFont(int index) {
+        prefs.edit().putInt(KEY_FONT, index).apply();
+    }
+
+    /** Index in {@link #THEME_NAMES}. */
+    public int theme() {
+        return Math.max(0, Math.min(THEMES.length - 1, prefs.getInt(KEY_THEME, 0)));
+    }
+
+    public void setTheme(int index) {
+        prefs.edit().putInt(KEY_THEME, index).apply();
+    }
+
+    public static int style(int theme) {
+        return THEMES[theme];
+    }
+}

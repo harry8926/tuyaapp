@@ -1,0 +1,14 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+maven-repo/
+.cxx/
+# Belong to your Tuya app: never publish
+app/libs/*.aar
+*.jks
+*.keystore
+gradle/
+gradle-dist/

@@ -1,0 +1,5 @@
+# Copy to local.properties. That file is not committed: it holds your secret.
+sdk.dir=/home/harry/iot/deps/android-sdk
+# From https://platform.tuya.com > App > App SDK > your app (package name com.iot.tuyaapp)
+appKey=
+appSecret=

@@ -1,0 +1,504 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/appBackground"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Top bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_circle_surface"
+                android:contentDescription="Back"
+                android:src="@drawable/ic_back" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/btnRename"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_circle_surface"
+                android:contentDescription="Properties"
+                android:src="@drawable/ic_edit" />
+        </LinearLayout>
+
+        <!-- Big icon + name -->
+        <FrameLayout
+            android:id="@+id/bigIconBg"
+            android:layout_width="140dp"
+            android:layout_height="140dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_circle_accent">
+
+            <ImageView
+                android:id="@+id/bigIcon"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                app:tint="@android:color/white" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/deviceName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="14dp"
+            android:textColor="@android:color/white"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/deviceSub"
+            style="@style/Label"
+            android:layout_gravity="center_horizontal" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/statusOnline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_chip_dark"
+                android:paddingStart="12dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="5dp"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/statusBattery"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_chip_dark"
+                android:paddingStart="12dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="5dp"
+                android:textColor="@color/muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Power -->
+        <LinearLayout
+            android:id="@+id/cardPower"
+            style="@style/Card"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView style="@style/SectionTitle" android:text="Power" />
+
+                <TextView android:id="@+id/powerState" style="@style/Label" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switchPower"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <!-- Brightness -->
+        <LinearLayout android:id="@+id/cardBrightness" style="@style/Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SectionTitle"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="Brightness" />
+
+                <TextView
+                    android:id="@+id/brightnessValue"
+                    style="@style/Value"
+                    android:textColor="?attr/colorPrimary"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/seekBrightness"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:max="100"
+                android:progressTint="?attr/colorPrimary"
+                android:thumbTint="?attr/colorPrimary" />
+        </LinearLayout>
+
+        <!-- Light mode (CCT) -->
+        <LinearLayout android:id="@+id/cardCct" style="@style/Card">
+
+            <TextView style="@style/SectionTitle" android:text="Light Mode" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/groupCct"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnWarm"
+                    style="@style/ToggleButton"
+                    android:text="Warm" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNeutral"
+                    style="@style/ToggleButton"
+                    android:text="Neutral" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCold"
+                    style="@style/ToggleButton"
+                    android:text="Cold" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+        </LinearLayout>
+
+        <!-- Sensor -->
+        <LinearLayout
+            android:id="@+id/cardSensor"
+            style="@style/Card"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView style="@style/Label" android:text="Temperature" />
+
+                <TextView
+                    android:id="@+id/tempValue"
+                    style="@style/Value"
+                    android:textSize="30sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView style="@style/Label" android:text="Humidity" />
+
+                <TextView
+                    android:id="@+id/humidityValue"
+                    style="@style/Value"
+                    android:textSize="30sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Door -->
+        <LinearLayout android:id="@+id/cardDoor" style="@style/Card">
+
+            <TextView style="@style/Label" android:text="Contact" />
+
+            <TextView
+                android:id="@+id/doorState"
+                style="@style/Value"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView android:id="@+id/doorSub" style="@style/Label" />
+        </LinearLayout>
+
+        <!-- Fingerbot press -->
+        <LinearLayout android:id="@+id/cardPress" style="@style/Card">
+
+            <TextView style="@style/SectionTitle" android:text="Button pusher" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPress"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="10dp"
+                android:text="Press"
+                android:textAllCaps="false"
+                app:cornerRadius="14dp" />
+
+            <TextView
+                android:id="@+id/pressInfo"
+                style="@style/Label"
+                android:layout_marginTop="6dp" />
+        </LinearLayout>
+
+        <!-- Curtain motor -->
+        <LinearLayout android:id="@+id/cardCurtain" style="@style/Card">
+
+            <TextView style="@style/SectionTitle" android:text="Curtain" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/motorOpen"
+                    style="@style/RemoteButton"
+                    android:text="Open" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/motorStop"
+                    style="@style/RemoteButton"
+                    android:text="Stop" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/motorClose"
+                    style="@style/RemoteButton"
+                    android:text="Close" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/curtainPosition"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/curtainValue"
+                    style="@style/Label"
+                    android:layout_marginTop="12dp" />
+
+                <SeekBar
+                    android:id="@+id/seekCurtain"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:contentDescription="How far the curtain is open"
+                    android:max="100"
+                    android:progressTint="?attr/colorPrimary"
+                    android:thumbTint="?attr/colorPrimary" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Gangs of a switch -->
+        <LinearLayout android:id="@+id/cardGangs" style="@style/Card">
+
+            <TextView style="@style/SectionTitle" android:text="Switches" />
+
+            <LinearLayout
+                android:id="@+id/gangRows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- Energy -->
+        <LinearLayout android:id="@+id/cardEnergy" style="@style/Card">
+
+            <TextView style="@style/Label" android:text="Current power draw" />
+
+            <TextView
+                android:id="@+id/energyValue"
+                style="@style/Value"
+                android:textColor="?attr/colorPrimary"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Alarm settings -->
+        <LinearLayout android:id="@+id/cardAlarm" style="@style/Card">
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switchAlarm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Alarms for this device"
+                android:textColor="@android:color/white"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/tempLimits"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView style="@style/Label" android:text="Min °C" />
+
+                <EditText
+                    android:id="@+id/editMin"
+                    android:layout_width="64dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:gravity="center"
+                    android:importantForAutofill="no"
+                    android:inputType="numberSigned|numberDecimal"
+                    android:textColor="@android:color/white" />
+
+                <TextView
+                    style="@style/Label"
+                    android:layout_marginStart="12dp"
+                    android:text="Max °C" />
+
+                <EditText
+                    android:id="@+id/editMax"
+                    android:layout_width="64dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:gravity="center"
+                    android:importantForAutofill="no"
+                    android:inputType="numberSigned|numberDecimal"
+                    android:textColor="@android:color/white" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/btnSaveLimits"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Save"
+                    android:textAllCaps="false" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Device info -->
+        <LinearLayout style="@style/Card">
+
+            <TextView style="@style/SectionTitle" android:text="Device info" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView style="@style/Label" android:text="Bluetooth address" />
+
+                    <TextView
+                        android:id="@+id/macValue"
+                        style="@style/Value"
+                        android:fontFamily="monospace"
+                        android:textIsSelectable="true"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnLog"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Signal log"
+                    android:textAllCaps="false" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView style="@style/Label" android:text="Room" />
+
+                    <TextView android:id="@+id/roomValue" style="@style/Value" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnMoveRoom"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Move"
+                    android:textAllCaps="false" />
+            </LinearLayout>
+
+            <TextView style="@style/Label" android:layout_marginTop="6dp" android:text="Type" />
+
+            <TextView android:id="@+id/typeValue" style="@style/Value" />
+
+            <TextView style="@style/Label" android:layout_marginTop="6dp" android:text="Product" />
+
+            <TextView android:id="@+id/modelValue" style="@style/Value" />
+
+            <TextView style="@style/Label" android:layout_marginTop="6dp" android:text="Connection / device ID" />
+
+            <TextView android:id="@+id/idValue" style="@style/Value" />
+        </LinearLayout>
+
+        <!-- Alarm history of this device -->
+        <TextView
+            style="@style/SectionTitle"
+            android:layout_marginTop="20dp"
+            android:text="Alarms" />
+
+        <LinearLayout
+            android:id="@+id/deviceAlarms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDelete"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="12dp"
+            android:backgroundTint="@color/danger"
+            android:text="Remove device"
+            android:textAllCaps="false"
+            app:cornerRadius="14dp"
+            app:icon="@drawable/ic_delete"
+            app:iconGravity="textStart" />
+    </LinearLayout>
+</ScrollView>

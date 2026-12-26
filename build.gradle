@@ -1,0 +1,35 @@
+// Gradle 6.5 + Android Gradle Plugin 4.1.1.
+//
+// Repository switch (see README.md):
+//   useLocalRepo=true   (gradle.properties) -> resolve ONLY from ./maven-repo (offline build)
+//   useLocalRepo=false                      -> Google Maven + Maven Central
+//   localRepoPath=/abs/path                 -> use another local repo
+buildscript {
+    ext.useLocalRepo = (project.findProperty('useLocalRepo') ?: 'false').toBoolean()
+    ext.localRepoDir = file(project.findProperty('localRepoPath') ?: "${rootDir}/maven-repo")
+    ext.addRepos = { RepositoryHandler handler ->
+        if (useLocalRepo) {
+            handler.maven {
+                name 'localMavenRepo'
+                url uri(localRepoDir)
+            }
+        } else {
+            handler.maven { url 'https://maven-other.tuya.com/repository/maven-releases/' }
+            handler.maven { url 'https://maven-other.tuya.com/repository/maven-commercial-releases/' }
+            handler.google()
+            handler.mavenCentral()
+        }
+    }
+    addRepos(repositories)
+    dependencies {
+        classpath 'com.android.tools.build:gradle:4.1.1'
+    }
+}
+
+allprojects {
+    addRepos(repositories)
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

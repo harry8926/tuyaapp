@@ -1,0 +1,252 @@
+# TuyaApp ("Tuya Home")
+
+Android app (Java, Android 10 and newer) for **Tuya Bluetooth Mesh** devices: lamps, wall switches, relays, plugs
+curtain motors and sensors sold as "Tuya Smart / Smart Life", and for TVs, air conditioners and other infrared
+appliances through a Tuya **IR hub**. It uses Tuya's official App SDK 5.1.0 and has the same look as SmartHomeApp.
+
+Everything needed to build it is in this folder. No internet is used for building.
+
+## 1. Build
+
+    export JAVA_HOME=/home/harry/iot/deps/jdk-11
+    cd /home/harry/iot/TuyaApp
+    ./gradlew --offline assembleDebug
+
+Result: `app/build/outputs/apk/debug/app-debug.apk`. Install it with `adb install -r app-debug.apk`.
+
+Without keys (section 2) only **the demo** works: a home with example devices, no account, no internet, no Bluetooth.
+
+On another PC, copy this folder, a JDK 11 and the Android SDK (`/home/harry/iot/deps`), and set `sdk.dir` in `local.properties`.
+
+The git repository does not contain `maven-repo/` (207 MB of libraries). After a `git clone`, either copy that folder in, or set
+`useLocalRepo=false` in `gradle.properties` to download the libraries (needs internet).
+
+## 2. Connect it to Tuya (once)
+
+1. Create a developer account on https://platform.tuya.com
+2. *App > App SDK > Create*: package name **com.iot.tuyaapp**.
+3. Copy the **AppKey** and **AppSecret** into `local.properties` in this folder:
+
+       appKey=...
+       appSecret=...
+
+   Never publish this file. If it does not exist, copy `local.properties.example`.
+4. Download the **security library** (`security-algorithm...aar`) for your app from the platform and put it in `app/libs/`.
+5. Register the **SHA-256** of the certificate that signs the APK on the platform. To show it:
+
+       $JAVA_HOME/bin/keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep SHA256
+
+   Each PC has its own debug certificate. To use one certificate everywhere, add these lines to `local.properties`:
+   `keystore=`, `keystorePassword=`, `keyAlias=`, `keyPassword=`.
+6. Build again.
+
+Prices, according to the README of Tuya's SDK sample: the Development edition is free (up to 100 registered users,
+1 million calls per month). The Official edition costs $5,000 for the first year, then $2,000 per year.
+
+## 3. Use
+
+1. Choose *Create account*. Accounts of the "Tuya Smart" / "Smart Life" apps do **not** work here: every SDK app has its own users.
+   A device that is already in one of those apps must be removed there first.
+2. Open a room, then tap a device type in the bar at the bottom, or swipe it up. The device is added at once, without a search.
+3. Its **properties** open. Set the **device ID**: type it, tap *Choose from my Tuya home*, or tap *Pair a new device*.
+   To pair, put the device in pairing mode (its light blinks fast) and tap it in the list.
+4. Tap a tile to control the device. The round button on a tile switches it on or off. The pencil opens the properties.
+
+| To do this | Do that |
+|---|---|
+| Move a room or a device | Hold its tile and drag it |
+| Rename, recolour or delete a room | The three dots on its tile |
+| Remove devices | In the room, tap the pencil at the top, select the devices, tap the waste bin |
+| Change font size (4) or colour theme (5) | Menu > *Settings* |
+
+A **red point** at the top right of a tile means a new alarm that you have not confirmed yet, for example a door that was
+opened or a device that went offline. Confirm it on the *Alarms* page.
+
+Buy devices that say **"Bluetooth Mesh"** or **"SIG Mesh"**. "Bluetooth" or "BLE" alone is a different kind and cannot be paired
+with this app, except IR hubs; neither can Wi-Fi or Zigbee devices.
+
+### TV, air conditioner and other infrared appliances
+
+1. Add an **IR hub** (for example MHUB-YR-W-IR) to the room and pair it. Pairing uses **Bluetooth only**; no Wi-Fi password is
+   needed. If a hub reports that it cannot work without Wi-Fi, the list says so and the app asks for the network.
+2. Add *TV*, *Air conditioner*, *Set-top box*, *Projector*, *Fan*, *IR curtain* or *Other IR remote*. In its properties choose the
+   hub and, for TV, air conditioner and IR curtain, the **brand**.
+3. If the TV does not react, tap *Try the next code set*.
+4. For everything else use *Learn a button*: point the original remote at the hub and press the key.
+
+| | Brands |
+|---|---|
+| TV | 88 brands, 117 code sets (`assets/ir_codes.json`, from Flipper-IRDB, CC0) |
+| Air conditioner | Midea / Coolix, Gree, LG (2 types), Daikin, Samsung, Mitsubishi Electric, TCL, Panasonic |
+| IR curtain | Somfy, Hunter Douglas, Makita |
+
+Infrared is one-way: the app shows what it sent last, not what the appliance really does.
+
+### Curtain motor
+
+*Curtain motor* is a curtain with its own Tuya motor: open, stop, close and a position slider. Tuya does not document whether
+100 % means open or closed. If the app shows it the wrong way round, turn on *Reverse the position* in the properties.
+
+## 4. What needs internet
+
+| Works without internet | Needs internet |
+|---|---|
+| Building the app | Creating an account, signing in |
+| The demo | Adding, renaming and removing devices |
+| Switching mesh devices near the phone, after the home was loaded once | Loading the home the first time |
+| Controlling a paired IR hub that is connected by Bluetooth | Pairing an IR hub |
+| | Control from far away (also needs a Tuya Mesh gateway) |
+
+## 5. Code
+
+| Folder in `app/src/main/java/com/iot/tuyaapp` | Content |
+|---|---|
+| `tuya/` | everything that calls the Tuya SDK: start, account, home and mesh, pairing |
+| `tuya/TuyaBlePairing` | pairs IR hubs and gateways over Bluetooth |
+| `ir/` | makes the infrared signals (`IrEncoder`) and sends them through the hub (`IrSender`) |
+| `tuya/DpMapper` | translates Tuya's data points ("switch_1", "bright_value_v2") to the app's devices |
+| `demo/` | the same functions without real devices |
+| `control/` | the interfaces both share; `Controllers` chooses Tuya or demo |
+| `data/`, `model/` | rooms, devices and alarms, stored on the phone |
+| `ui/` | the screens |
+
+The Tuya SDK is in `maven-repo/com/thingclips/smart/`; the main file is `thingsmart/5.1.0/thingsmart-5.1.0.aar`.
+
+Tests (no phone needed): `./gradlew --offline testDebugUnitTest`
+
+Demo on an x86 emulator: `./gradlew --offline assembleDebug -PnoNative` (Tuya has no x86 libraries). Do not install that APK on a real phone.
+
+## 6. Limits
+
+- **Never tried with real devices**: login, pairing, the IR hub and the curtain motor. The screens were tested in the demo only.
+- IR hubs are controlled with the data points that other Tuya IR hubs use (see section 8). If MHUB-YR-W-IR uses different ones,
+  the app says "This product does not support it".
+- The infrared data has no carrier frequency. Sony, RC5 and RC6 remotes do not use the usual 38 kHz, so those TVs may react
+  only from nearby or not at all.
+- Rooms, room colours, alarm limits and alarm history are kept on the phone only. They are not sent to Tuya.
+- Lamps: on/off, brightness and warm/neutral/cold. There is no colour picker.
+- Products of unknown kind are listed without controls.
+- If an account has several Tuya homes, the app uses the first one.
+- Alarms only work while the app is running.
+
+## 7. How the app talks to a device (Bluetooth protocol)
+
+The protocol is **Bluetooth Mesh** (also called "SIG Mesh"), which runs on top of Bluetooth Low Energy (BLE).
+The app never builds Bluetooth packets itself: it gives Tuya's SDK a small JSON text, and the SDK does the rest.
+
+    app             {"20": true}                         data point (DP) 20 = lamp on/off
+     |  publishDps()
+    Tuya SDK        82 02 01 02                          mesh message
+     |  encrypts it (AES-CCM, with the keys of your home)
+    phone  --BLE-->  nearest mesh device  --mesh-->  target device
+                     (passes messages on: "proxy")
+
+### Bluetooth services
+
+| Used for | Service | Phone writes to | Device answers on |
+|---|---|---|---|
+| Pairing a new device ("provisioning") | `1827` | `2ADB` | `2ADC` |
+| Control and reports ("proxy") | `1828` | `2ADD` | `2ADE` |
+
+Pairing gives the device an address and the encryption keys of your home. After that it only accepts messages from your home.
+
+### Messages
+
+A message is an operation code (opcode) followed by its data. There are two kinds:
+
+| Kind | Opcodes | Used for |
+|---|---|---|
+| Standard Bluetooth Mesh | `82 02` on/off, `82 4C` brightness, `82 64` light warmth | the usual functions of lamps and switches |
+| Tuya's own (vendor model `07D0 0004`) | `C9 D0 07` write, `CA D0 07` write without answer, `CD D0 07` report from the device | everything else: timers, power use, sensor values, light mode, and lamp DPs ending in `_v2` |
+
+The SDK chooses the kind by product type and DP. The app does not need to know which one is used.
+
+The data of a Tuya message is a counter (TID) followed by one or more DPs:
+
+| DP number | Type | Length | Value |
+|---|---|---|---|
+| 1 byte | 1 byte: `01` on/off, `02` number, `03` text, `04` choice, `00` raw, `05` bits | 1 byte, **only** for types `00`, `03` and `05` | on/off and choice: 1 byte; number: 4 bytes, highest byte first |
+
+### Example 1: switch a lamp on (standard message)
+
+    App to SDK:        {"20": true}
+
+    Phone -> lamp:     82 02 01 02
+                       82 02   on/off, please confirm
+                       01      on (00 = off)
+                       02      counter; a repeated message with the same number is ignored
+
+    Lamp -> phone:     82 04 01
+                       82 04   on/off status
+                       01      it is on
+
+### Example 2: brightness 50 % and neutral light (standard messages)
+
+    {"22": 500}        82 4C 00 80 07              brightness 0x8000 of 0xFFFF = 50 % (lowest byte first), counter 07
+    {"23": 500}        82 64 A0 28 00 00 0A        warmth 0x28A0 = 10400, on a scale from 800 to 20000; colour shift 0; counter 0A
+
+This is for lamps whose DPs are named `bright_value` and `temp_value`. Many newer lamps name them `bright_value_v2` and
+`temp_value_v2`; for those the SDK sends the value unchanged in a Tuya message:
+
+    {"22": 500}        C9 D0 07 01 16 02 00 00 01 F4      counter 01, DP 22 (hex 16), type number, value 500
+
+In this example the product counts DP 22 up to 1000 and DP 23 from 0 to 1000. Other products use other numbers;
+`DpMapper` reads them from the product's description.
+
+### Example 3: switch-off timer of 60 seconds (Tuya message)
+
+    App to SDK:        {"7": 60}
+
+    Phone -> switch:   C9 D0 07 01 07 02 00 00 00 3C
+                       C9 D0 07      Tuya write
+                       01            counter
+                       07            DP 7 (countdown_1)
+                       02            type: number
+                       00 00 00 3C   60
+
+### Example 4: a sensor reports 23.5 °C (Tuya message)
+
+    Sensor -> phone:   CD D0 07 05 00 01 02 00 00 00 EB
+                       CD D0 07      Tuya report
+                       05            counter
+                       00            kind of report
+                       01            DP 1 (va_temperature)
+                       02            type: number
+                       00 00 00 EB   235; the product's scale is 1, so 23.5
+
+    SDK to app:        {"1": 235}
+
+A report can hold several DPs. `CD D0 07 05 00 01 01 01 02 01 00` means: switch 1 is on, switch 2 is off.
+
+### Where this is in the app
+
+| Step | Code |
+|---|---|
+| Button to DPs | `DpMapper.power()`, `brightness()`, `colorTemp()`, ... |
+| Send | `TuyaController.send()` calls `mesh.publishDps(nodeId, category, json, callback)` |
+| Receive | `TuyaController.meshListener` > `report()` > `DpMapper.apply()` |
+| Pairing | `TuyaPairing` |
+
+The *Signal log* screen shows the JSON of every command and report. It cannot show the bytes, because the SDK does not pass them on.
+
+Source of the bytes: the messages sent in examples 1 to 3 were made with the encoder inside SDK 5.1.0, and the reports in example 4
+were read with its decoder, both run on a PC. The answer in example 1 follows the Bluetooth Mesh standard. Nothing here was recorded
+from a real device. The DP numbers are examples; each product has its own.
+
+## 8. How the app talks to an IR hub
+
+The hub is not a mesh device. The phone keeps a Bluetooth connection to it while the app is open; if there is none, the SDK uses
+the network. The app sends the whole infrared signal, so the hub needs no list of brands:
+
+    brand + key  >  IrEncoder: lengths of light and pause in microseconds  >  IrCode: 16-bit numbers as Base64  >  data point
+
+Two layouts of data points are supported; `DpMapper` recognises them by the codes in the product's description:
+
+| | Layout A | Layout B |
+|---|---|---|
+| Send | DP 201 `ir_send`: `{"control":"send_ir","type":0,"head":"","key1":"1<Base64>"}` | DP 1 `control` = `study_key`, DP 13 = 0, DP 7 = the signal |
+| Start / stop learning | DP 201: `{"control":"study"}` / `{"control":"study_exit"}` | DP 1 = `study` / `study_exit` |
+| Learned signal | DP 202 `ir_study_code` | DP 2 |
+
+Source: the open-source project [tinytuya](https://github.com/jasonacox/tinytuya), `Contrib/IRRemoteControlDevice.py`.
+`IrEncoderTest` checks 55,440 signals against the C code of our own hub firmware, which was checked with the IRremoteESP8266 library.

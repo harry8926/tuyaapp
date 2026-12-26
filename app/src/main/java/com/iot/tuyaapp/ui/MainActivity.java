@@ -1,0 +1,192 @@
+package com.iot.tuyaapp.ui;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.fragment.app.Fragment;
+
+import com.google.android.material.badge.BadgeDrawable;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.navigation.NavigationView;
+import com.iot.tuyaapp.R;
+import com.iot.tuyaapp.control.Controllers;
+import com.iot.tuyaapp.control.DeviceController;
+import com.iot.tuyaapp.data.HomeRepository;
+import com.iot.tuyaapp.data.Session;
+import com.iot.tuyaapp.tuya.TuyaAccount;
+import com.iot.tuyaapp.util.NotificationHelper;
+
+import java.util.Locale;
+
+public class MainActivity extends BaseActivity {
+    public static final String EXTRA_TAB = "tab";
+    public static final int TAB_HOME = 0;
+    public static final int TAB_ALARMS = 1;
+    public static final int TAB_PROFILE = 2;
+
+    private BottomNavigationView nav;
+    private DrawerLayout drawer;
+    private NavigationView drawerNav;
+    private MaterialToolbar toolbar;
+    private HomeRepository repo;
+    private DeviceController controller;
+    private final HomeRepository.Listener badgeListener = this::updateBadge;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Session session = new Session(this);
+        String user = session.currentUser();
+        if (user == null || (!session.isDemo() && !TuyaAccount.isSignedIn())) {
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+            return;
+        }
+        repo = HomeRepository.get(this);
+        repo.open(user, session.isDemo());
+        controller = Controllers.get(this);
+        Context app = getApplicationContext();
+        repo.setAlarmListener((alarm, device) -> NotificationHelper.showAlarm(app, alarm));
+
+        setContentView(R.layout.activity_main);
+        nav = findViewById(R.id.bottomNav);
+        nav.setOnItemSelectedListener(item -> {
+            show(item.getItemId());
+            return true;
+        });
+        setUpDrawer(session.displayName());
+        if (savedInstanceState == null) {
+            selectTab(getIntent().getIntExtra(EXTRA_TAB, TAB_HOME));
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (nav != null && intent.hasExtra(EXTRA_TAB)) {
+            selectTab(intent.getIntExtra(EXTRA_TAB, TAB_HOME));
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (repo == null) return;
+        repo.addListener(badgeListener);
+        updateBadge();
+        controller.startUpdates();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (repo == null) return;
+        repo.removeListener(badgeListener);
+        controller.stopUpdates();
+    }
+
+    public void selectTab(int tab) {
+        int id = tab == TAB_ALARMS ? R.id.nav_alarms : tab == TAB_PROFILE ? R.id.nav_profile : R.id.nav_home;
+        if (nav.getSelectedItemId() == id) {
+            show(id);
+        } else {
+            nav.setSelectedItemId(id);
+        }
+    }
+
+    private void show(int itemId) {
+        Fragment f;
+        if (itemId == R.id.nav_alarms) {
+            f = new AlarmsFragment();
+            drawerNav.setCheckedItem(R.id.drawer_alarms);
+        } else if (itemId == R.id.nav_profile) {
+            f = new ProfileFragment();
+            drawerNav.setCheckedItem(R.id.drawer_profile);
+        } else {
+            f = new RoomsFragment();
+            drawerNav.setCheckedItem(R.id.drawer_rooms);
+        }
+        getSupportFragmentManager().beginTransaction().replace(R.id.container, f).commit();
+    }
+
+    /** Side navigation drawer, opened with the menu button in the top bar or by swiping from the left edge. */
+    private void setUpDrawer(String name) {
+        drawer = findViewById(R.id.drawer);
+        drawerNav = findViewById(R.id.drawerNav);
+        toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> drawer.openDrawer(GravityCompat.START));
+
+        View header = drawerNav.getHeaderView(0);
+        ((TextView) header.findViewById(R.id.navAvatar)).setText(
+                name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT));
+        ((TextView) header.findViewById(R.id.navName)).setText(name);
+
+        drawerNav.setNavigationItemSelectedListener(item -> {
+            int id = item.getItemId();
+            drawer.closeDrawer(GravityCompat.START);
+            if (id == R.id.drawer_rooms) {
+                selectTab(TAB_HOME);
+            } else if (id == R.id.drawer_alarms) {
+                selectTab(TAB_ALARMS);
+            } else if (id == R.id.drawer_profile) {
+                selectTab(TAB_PROFILE);
+            } else if (id == R.id.drawer_add_room) {
+                selectTab(TAB_HOME);
+                Dialogs.addRoom(this, repo, room -> startActivity(RoomActivity.intent(this, room.id)));
+                return false;
+            } else if (id == R.id.drawer_signal_log) {
+                startActivity(SignalLogActivity.intent(this, null));
+                return false;
+            } else if (id == R.id.drawer_manage_rooms) {
+                startActivity(ManageRoomsActivity.intent(this));
+                return false;
+            } else if (id == R.id.drawer_settings) {
+                startActivity(SettingsActivity.intent(this));
+                return false;
+            } else if (id == R.id.drawer_sign_out) {
+                Dialogs.confirm(this, "Sign out?", "You can sign in again at any time.", "Sign out", this::signOut);
+                return false;
+            }
+            return true;
+        });
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (drawer != null && drawer.isDrawerOpen(GravityCompat.START)) {
+            drawer.closeDrawer(GravityCompat.START);
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    private void updateBadge() {
+        int n = repo.unacknowledgedCount();
+        BadgeDrawable badge = nav.getOrCreateBadge(R.id.nav_alarms);
+        badge.setVisible(n > 0);
+        badge.setNumber(n);
+
+        int rooms = repo.getRooms().size();
+        int devices = repo.getAllDevices().size();
+        ((TextView) drawerNav.getHeaderView(0).findViewById(R.id.navStats)).setText(String.format(Locale.US,
+                "%d room%s · %d device%s · %d new alarm%s", rooms, rooms == 1 ? "" : "s",
+                devices, devices == 1 ? "" : "s", n, n == 1 ? "" : "s"));
+    }
+
+    /** Called from the profile screen. */
+    public void signOut() {
+        Session session = new Session(this);
+        Controllers.reset();
+        repo.close();
+        if (!session.isDemo()) TuyaAccount.signOut();
+        session.end();
+        startActivity(new Intent(this, LoginActivity.class));
+        finish();
+    }
+}

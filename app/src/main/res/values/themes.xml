@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Orange is the default; the other colours only replace its seven colour items. See data/AppSettings. -->
+    <style name="Theme.SmartHome" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">#FF6D00</item>
+        <item name="colorPrimaryVariant">#E65100</item>
+        <item name="colorSecondary">#FF6D00</item>
+        <item name="colorSecondaryVariant">#E65100</item>
+        <item name="appBackground">#121212</item>
+        <item name="appSurface">#1E1E1E</item>
+        <item name="appSurface2">#2A2A2A</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorSurface">?attr/appSurface</item>
+        <item name="colorOnSurface">@android:color/white</item>
+        <item name="android:colorBackground">?attr/appBackground</item>
+        <item name="android:windowBackground">?attr/appBackground</item>
+        <item name="android:statusBarColor">?attr/appBackground</item>
+        <item name="android:navigationBarColor">?attr/appSurface</item>
+    </style>
+
+    <style name="Theme.SmartHome.Blue">
+        <item name="colorPrimary">#2E8BF0</item>
+        <item name="colorPrimaryVariant">#1565C0</item>
+        <item name="colorSecondary">#2E8BF0</item>
+        <item name="colorSecondaryVariant">#1565C0</item>
+        <item name="appBackground">#0D131B</item>
+        <item name="appSurface">#16202C</item>
+        <item name="appSurface2">#22303F</item>
+    </style>
+
+    <style name="Theme.SmartHome.Green">
+        <item name="colorPrimary">#2FA84F</item>
+        <item name="colorPrimaryVariant">#1B7A36</item>
+        <item name="colorSecondary">#2FA84F</item>
+        <item name="colorSecondaryVariant">#1B7A36</item>
+        <item name="appBackground">#0D1510</item>
+        <item name="appSurface">#16221A</item>
+        <item name="appSurface2">#223227</item>
+    </style>
+
+    <style name="Theme.SmartHome.Purple">
+        <item name="colorPrimary">#9A6BF0</item>
+        <item name="colorPrimaryVariant">#6A3FC4</item>
+        <item name="colorSecondary">#9A6BF0</item>
+        <item name="colorSecondaryVariant">#6A3FC4</item>
+        <item name="appBackground">#130F1B</item>
+        <item name="appSurface">#1F192B</item>
+        <item name="appSurface2">#2D253D</item>
+    </style>
+
+    <style name="Theme.SmartHome.Pink">
+        <item name="colorPrimary">#EC4C86</item>
+        <item name="colorPrimaryVariant">#B92C61</item>
+        <item name="colorSecondary">#EC4C86</item>
+        <item name="colorSecondaryVariant">#B92C61</item>
+        <item name="appBackground">#190E13</item>
+        <item name="appSurface">#271820</item>
+        <item name="appSurface2">#38242E</item>
+    </style>
+
+    <style name="SectionTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Card">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+    </style>
+
+    <style name="Label">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="Value">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="Chip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:background">@drawable/bg_chip_glass</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">9dp</item>
+        <item name="android:paddingBottom">9dp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="ToggleButton" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/toggle_text</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingEnd">2dp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">13sp</item>
+        <item name="backgroundTint">@color/toggle_bg</item>
+        <item name="strokeColor">?attr/appSurface2</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="RemoteButton" parent="Widget.MaterialComponents.Button">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">3dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingEnd">2dp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="backgroundTint">?attr/appSurface2</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+</resources>

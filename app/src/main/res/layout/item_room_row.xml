@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="@drawable/bg_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <View
+        android:id="@+id/roomColor"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:background="@drawable/bg_dot" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/roomRowName"
+            style="@style/Value"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/roomRowCount"
+            style="@style/Label" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/roomDelete"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:contentDescription="Delete room"
+        android:padding="8dp"
+        android:src="@drawable/ic_delete"
+        app:tint="@color/danger" />
+
+    <ImageView
+        android:id="@+id/roomDrag"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:contentDescription="Drag to reorder"
+        android:padding="8dp"
+        android:src="@drawable/ic_drag"
+        app:tint="@color/muted" />
+</LinearLayout>
