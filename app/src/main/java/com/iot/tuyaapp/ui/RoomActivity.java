@@ -167,7 +167,7 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
 
     // ------------------------------------------------------------------ edit mode
 
-    /** In edit mode devices can be dragged, a tap selects them, and the waste bin in the top bar removes them. */
+    /** Started with the pencil or by holding a device. Devices can be dragged, a tap selects them, and the waste bin in the top bar removes them. */
     private void setEditMode(boolean on) {
         adapter.setEditMode(on);
         editItem.setVisible(!on);
@@ -179,7 +179,7 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         toolbar.setNavigationIcon(on ? R.drawable.ic_close : R.drawable.ic_back);
         toolbar.setNavigationContentDescription(on ? "Close edit mode" : "Back");
         ((TextView) findViewById(R.id.roomHint)).setText(on ? "Hold a device and drag it to move it. Tap devices to select them, then the waste bin to delete them."
-                : "Tap a device to control it. Tap the pencil to move or delete devices.");
+                : "Tap a device to control it. Hold and drag it to move it. Tap the pencil to delete devices.");
         showTitle();
         showAllPower();
     }
@@ -392,11 +392,6 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         }
 
         @Override
-        public boolean isLongPressDragEnabled() {
-            return adapter.isEditMode();
-        }
-
-        @Override
         public RecyclerView.ViewHolder chooseDropTarget(@NonNull RecyclerView.ViewHolder dragged,
                                                         @NonNull List<RecyclerView.ViewHolder> targets, int x, int y) {
             return Ui.nearestSlot(dragged, targets, x, y);
@@ -425,10 +420,15 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         @Override
         public void clearView(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder vh) {
             super.clearView(rv, vh);
-            vh.itemView.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+            // At once: the tiles are redrawn now, which would stop an animation half-way.
+            vh.itemView.animate().cancel();
+            vh.itemView.setScaleX(1f);
+            vh.itemView.setScaleY(1f);
             if (dragging) {
                 dragging = false;
                 repo.reorderDevices(roomId, adapter.orderedIds());
+                // Holding a device also starts the edit mode; only now, because redrawing the tiles would end the drag.
+                if (!adapter.isEditMode()) rv.post(() -> setEditMode(true));
             }
         }
     }

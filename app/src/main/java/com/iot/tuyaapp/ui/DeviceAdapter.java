@@ -170,7 +170,7 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.Holder> {
         h.itemView.setContentDescription(!editMode ? null : d.name + (isSelected ? ", selected" : ", not selected"));
 
         h.itemView.setOnClickListener(v -> callbacks.onTileClick(d));
-        // In edit mode a long press starts a drag (handled by ItemTouchHelper).
+        // A long press starts a drag (handled by ItemTouchHelper).
         boolean canSwitch = canSwitch(d) && !editMode;
         h.power.setVisibility(canSwitch ? View.VISIBLE : View.GONE);
         h.power.setBackgroundResource(active ? R.drawable.bg_circle_accent : R.drawable.bg_circle_surface);

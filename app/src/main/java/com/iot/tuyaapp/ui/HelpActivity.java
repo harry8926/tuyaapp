@@ -49,10 +49,8 @@ public class HelpActivity extends BaseActivity {
                             + "\n"
                             + "To rename a room or change its colour, tap the three dots on it."),
             new Topic(R.drawable.ic_edit, "Move and delete devices",
-                    "Open the room and tap the pencil at the top.\n"
-                            + "\n"
-                            + "• Move: hold a device and drag it.\n"
-                            + "• Delete: tap one or more devices, then the waste bin.\n"
+                    "• Move: open the room, hold a device and drag it.\n"
+                            + "• Delete: tap the pencil at the top, tap one or more devices, then the waste bin.\n"
                             + "\n"
                             + "A deleted device also leaves your Tuya home. Pair it again to use it again."),
             new Topic(R.drawable.ic_tv, "TV, air conditioner and other remotes",

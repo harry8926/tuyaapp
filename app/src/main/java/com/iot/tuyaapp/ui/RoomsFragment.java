@@ -245,7 +245,10 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
         @Override
         public void clearView(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder vh) {
             super.clearView(rv, vh);
-            vh.itemView.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+            // At once: the tiles are redrawn now, which would stop an animation half-way.
+            vh.itemView.animate().cancel();
+            vh.itemView.setScaleX(1f);
+            vh.itemView.setScaleY(1f);
             if (!dragging) return;
             dragging = false;
             List<String> ids = new ArrayList<>();

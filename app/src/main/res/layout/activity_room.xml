@@ -40,7 +40,7 @@
         android:paddingStart="20dp"
         android:paddingTop="10dp"
         android:paddingEnd="20dp"
-        android:text="Tap a device to control it. Tap the pencil to move or delete devices." />
+        android:text="Tap a device to control it. Hold and drag it to move it. Tap the pencil to delete devices." />
 
     <include layout="@layout/all_power" />
 

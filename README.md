@@ -45,8 +45,8 @@ Prices, according to the README of Tuya's SDK sample: the Development edition is
 
 ## 3. Use
 
-1. Choose *Create account*. Accounts of the "Tuya Smart" / "Smart Life" apps do **not** work here: every SDK app has its own users.
-   A device that is already in one of those apps must be removed there first.
+1. Tap *Continue* on the start screen, then choose *Create account*. When you are signed in, *Continue* opens your home.
+   Accounts of the "Tuya Smart" / "Smart Life" apps do **not** work here: every SDK app has its own users. A device that is already in one of those apps must be removed there first.
 2. Open a room, then tap a device type in the bar at the bottom, or swipe it up. The device is added at once, without a search.
 3. Its **properties** open. Set the **device ID**: type it, tap *Choose from my Tuya home*, or tap *Pair a new device*.
    To pair, put the device in pairing mode (its light blinks fast) and tap it in the list.
@@ -57,7 +57,7 @@ Prices, according to the README of Tuya's SDK sample: the Development edition is
 | Add, move or delete rooms | On *My Home*, tap the pencil at the top. Then tap *Add room*, hold and drag a room, or select rooms and tap the waste bin |
 | Turn everything on or off | *My Home* > *All on* / *All off*. For one room: the same buttons inside the room, or the three dots on its tile |
 | Rename, recolour or delete a room | The three dots on its tile |
-| Move or delete devices | In the room, tap the pencil at the top. Then hold and drag a device, or select devices and tap the waste bin |
+| Move or delete devices | In the room, hold and drag a device to move it. To delete, tap the pencil at the top, select devices and tap the waste bin |
 | Change font size (4) or colour theme (5) | Menu > *Settings* |
 | Read short instructions in the app | Menu > *Help* |
 
