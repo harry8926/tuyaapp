@@ -144,7 +144,7 @@ public class LoginActivity extends BaseActivity {
 
     private void show(String text, boolean error) {
         message.setText(text);
-        message.setTextColor(ContextCompat.getColor(this, error ? R.color.danger : R.color.muted));
+        message.setTextColor(error ? ContextCompat.getColor(this, R.color.danger) : Ui.color(this, R.attr.appMuted));
         message.setVisibility(View.VISIBLE);
     }
 

@@ -27,7 +27,7 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:text="Rooms"
-            android:textColor="@android:color/white"
+            android:textColor="?attr/appText"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -61,7 +61,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:text="No rooms yet. Tap + to add one."
-            android:textColor="@color/muted"
+            android:textColor="?attr/appMuted"
             android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>

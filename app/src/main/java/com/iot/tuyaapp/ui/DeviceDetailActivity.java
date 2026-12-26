@@ -288,7 +288,7 @@ public class DeviceDetailActivity extends BaseActivity implements HomeRepository
 
         show(cardDoor, d.has(Caps.DOOR));
         doorState.setText(d.doorOpen ? "Open" : "Closed");
-        doorState.setTextColor(d.doorOpen ? ContextCompat.getColor(this, R.color.danger) : white);
+        doorState.setTextColor(d.doorOpen ? ContextCompat.getColor(this, R.color.danger) : Ui.color(this, R.attr.appText));
         doorSub.setText("Updated " + DateUtils.getRelativeTimeSpanString(d.updatedAt));
 
         show(cardPress, d.has(Caps.PRESS));
@@ -332,7 +332,7 @@ public class DeviceDetailActivity extends BaseActivity implements HomeRepository
                 int gang = i;
                 SwitchCompat s = new SwitchCompat(this);
                 s.setText("Switch " + (i + 1));
-                s.setTextColor(ContextCompat.getColor(this, android.R.color.white));
+                s.setTextColor(Ui.color(this, R.attr.appText));
                 s.setMinHeight(Dialogs.dp(this, 48));
                 s.setOnCheckedChangeListener((b, checked) -> {
                     if (!binding) check(controller.setGang(device(), gang, checked));
@@ -349,7 +349,7 @@ public class DeviceDetailActivity extends BaseActivity implements HomeRepository
         if (list.isEmpty()) {
             TextView none = new TextView(this);
             none.setText("No alarms");
-            none.setTextColor(ContextCompat.getColor(this, R.color.muted));
+            none.setTextColor(Ui.color(this, R.attr.appMuted));
             deviceAlarms.addView(none);
             return;
         }

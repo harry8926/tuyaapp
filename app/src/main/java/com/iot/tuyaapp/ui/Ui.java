@@ -2,6 +2,8 @@ package com.iot.tuyaapp.ui;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
@@ -78,6 +80,7 @@ final class Ui {
         boolean layout = mode == Mode.LAYOUT;
         mark.setBackgroundResource(layout || selected ? R.drawable.bg_circle_accent : R.drawable.bg_circle_ring);
         mark.setImageResource(layout ? R.drawable.ic_drag : selected ? R.drawable.ic_check : 0);
+        mark.setImageTintList(ColorStateList.valueOf(Color.WHITE)); // on an accent circle in every theme
         mark.setOnTouchListener(!layout ? null : (v, e) -> {
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) startDrag.run();
             return false;

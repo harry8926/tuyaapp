@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
-        android:textColor="@android:color/white"
+        android:textColor="?attr/appText"
         android:textSize="22sp"
         android:textStyle="bold" />
 

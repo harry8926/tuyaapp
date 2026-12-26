@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/app_name"
-            android:textColor="@color/muted"
+            android:textColor="?attr/appMuted"
             android:textSize="16sp" />
 
         <TextView
@@ -39,7 +39,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:textColor="@android:color/white"
+            android:textColor="?attr/appText"
             android:textSize="28sp"
             android:textStyle="bold" />
 
@@ -54,8 +54,8 @@
             android:inputType="number"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@android:color/white"
-            android:textColorHint="@color/muted" />
+            android:textColor="?attr/appText"
+            android:textColorHint="?attr/appMuted" />
 
         <EditText
             android:id="@+id/inputAccount"
@@ -68,8 +68,8 @@
             android:inputType="textEmailAddress"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@android:color/white"
-            android:textColorHint="@color/muted" />
+            android:textColor="?attr/appText"
+            android:textColorHint="?attr/appMuted" />
 
         <EditText
             android:id="@+id/inputPassword"
@@ -82,8 +82,8 @@
             android:inputType="textPassword"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@android:color/white"
-            android:textColorHint="@color/muted" />
+            android:textColor="?attr/appText"
+            android:textColorHint="?attr/appMuted" />
 
         <LinearLayout
             android:id="@+id/rowCode"
@@ -104,8 +104,8 @@
                 android:inputType="number"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:textColor="@android:color/white"
-                android:textColorHint="@color/muted" />
+                android:textColor="?attr/appText"
+                android:textColorHint="?attr/appMuted" />
 
             <Button
                 android:id="@+id/btnSendCode"
@@ -151,7 +151,7 @@
             android:gravity="center"
             android:padding="8dp"
             android:text="Forgot password?"
-            android:textColor="@color/muted"
+            android:textColor="?attr/appMuted"
             android:textSize="14sp" />
 
         <com.google.android.material.button.MaterialButton

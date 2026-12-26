@@ -13,7 +13,7 @@
         app:navigationContentDescription="Back"
         app:navigationIcon="@drawable/ic_back"
         app:title="Properties"
-        app:titleTextColor="@android:color/white" />
+        app:titleTextColor="?attr/appText" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -51,8 +51,8 @@
                 android:minHeight="48dp"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
-                android:textColor="@android:color/white"
-                android:textColorHint="@color/muted"
+                android:textColor="?attr/appText"
+                android:textColorHint="?attr/appMuted"
                 android:textSize="15sp" />
 
             <TextView
@@ -96,8 +96,8 @@
                     android:minHeight="48dp"
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
-                    android:textColor="@android:color/white"
-                    android:textColorHint="@color/muted"
+                    android:textColor="?attr/appText"
+                    android:textColorHint="?attr/appMuted"
                     android:textSize="15sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -202,7 +202,7 @@
                 android:layout_marginTop="12dp"
                 android:minHeight="48dp"
                 android:text="Reverse the position (turn on if the app shows an open curtain as closed)"
-                android:textColor="@android:color/white"
+                android:textColor="?attr/appText"
                 android:visibility="gone" />
 
             <TextView

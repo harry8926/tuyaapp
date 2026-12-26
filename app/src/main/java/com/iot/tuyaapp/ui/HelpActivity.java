@@ -66,7 +66,7 @@ public class HelpActivity extends BaseActivity {
                             + "\n"
                             + "If the position is shown the wrong way round, turn on \"Reverse the position\" in the properties."),
             new Topic(R.drawable.ic_bell, "What is the red point?",
-                    "A red point on a room or device is a new alarm, for example an opened door or a device that went offline.\n"
+                    "A red point on a room, or next to the picture of a device, is a new alarm, for example an opened door or a device that went offline.\n"
                             + "\n"
                             + "Confirm it on the Alarms page and the point disappears."),
             new Topic(R.drawable.ic_warning, "A device is offline or does not react",
@@ -80,8 +80,12 @@ public class HelpActivity extends BaseActivity {
                     "Accounts of the \"Tuya Smart\" and \"Smart Life\" apps do not work here. Create a new account, and remove your devices from the other app first.\n"
                             + "\n"
                             + "You need internet to sign in, and to add, rename or delete paired devices. Mesh devices near the phone also work without internet, after your home was loaded once."),
+            new Topic(R.drawable.ic_settings, "App lock",
+                    "In \"Settings\", turn on \"Ask for a PIN\". If your phone has a fingerprint set up, you can use it too.\n"
+                            + "\n"
+                            + "Forgot the PIN? Tap \"Forgot PIN?\" on the lock screen. You are signed out and sign in again with your password."),
             new Topic(R.drawable.ic_settings, "Font size and colours",
-                    "Open the menu and tap \"Settings\". There are 4 font sizes and 5 colour themes.")
+                    "Open the menu and tap \"Settings\". There are 4 font sizes and 6 colour themes, one of them white.")
     };
 
     public static Intent intent(Context c) {

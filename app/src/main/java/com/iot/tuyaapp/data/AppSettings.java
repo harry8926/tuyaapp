@@ -8,9 +8,9 @@ import com.iot.tuyaapp.R;
 /** Font size and colour theme, the same for every user of this phone. */
 public final class AppSettings {
     public static final float[] FONT_SCALES = {0.85f, 1f, 1.15f, 1.3f};
-    public static final String[] THEME_NAMES = {"Orange", "Blue", "Green", "Purple", "Pink"};
+    public static final String[] THEME_NAMES = {"Orange", "Blue", "Green", "Purple", "Pink", "White"};
     private static final int[] THEMES = {R.style.Theme_SmartHome, R.style.Theme_SmartHome_Blue, R.style.Theme_SmartHome_Green,
-            R.style.Theme_SmartHome_Purple, R.style.Theme_SmartHome_Pink};
+            R.style.Theme_SmartHome_Purple, R.style.Theme_SmartHome_Pink, R.style.Theme_SmartHome_White};
 
     private static final String KEY_FONT = "font";
     private static final String KEY_THEME = "theme";

@@ -1,6 +1,7 @@
 package com.iot.tuyaapp.ui;
 
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -152,11 +153,11 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.Holder> {
         Device d = items.get(position);
         boolean active = d.isActive();
         int textOn = ContextCompat.getColor(h.itemView.getContext(), R.color.tile_text_on);
-        int textOff = ContextCompat.getColor(h.itemView.getContext(), android.R.color.white);
+        int textOff = Ui.color(h.itemView.getContext(), R.attr.appText);
         int accent = Ui.color(h.itemView.getContext(), R.attr.colorPrimary);
 
-        h.card.setCardBackgroundColor(ContextCompat.getColor(h.itemView.getContext(),
-                active ? R.color.tile_on : R.color.tile_off));
+        h.card.setCardBackgroundColor(Ui.color(h.itemView.getContext(),
+                active ? R.attr.appTileOn : R.attr.appTileOff));
         h.icon.setImageResource(d.type.icon);
         h.icon.setImageTintList(ColorStateList.valueOf(active ? accent : textOff));
         h.name.setText(d.name);
@@ -167,7 +168,7 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.Holder> {
         h.itemView.setAlpha(d.online ? 1f : 0.55f);
         boolean editMode = mode == Ui.Mode.EDIT;
         boolean isSelected = selected.contains(d.id);
-        h.alarmDot.setVisibility(alarmed.contains(d.id) && mode == Ui.Mode.NORMAL ? View.VISIBLE : View.GONE);
+        h.alarmDot.setVisibility(alarmed.contains(d.id) ? View.VISIBLE : View.GONE);
         Ui.showMark(h.check, mode, isSelected, () -> callbacks.onHandleTouched(h));
         h.itemView.setContentDescription(!editMode ? null : d.name + (isSelected ? ", selected" : ", not selected"));
 
@@ -175,7 +176,10 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.Holder> {
         // A long press starts a drag (handled by ItemTouchHelper).
         boolean canSwitch = canSwitch(d) && mode == Ui.Mode.NORMAL;
         h.power.setVisibility(canSwitch ? View.VISIBLE : View.GONE);
-        h.power.setBackgroundResource(active ? R.drawable.bg_circle_accent : R.drawable.bg_circle_surface);
+        h.power.setBackgroundResource(active ? R.drawable.bg_power_on : R.drawable.bg_power_off);
+        int pad = Dialogs.dp(h.itemView.getContext(), 14); // the background has just replaced the padding by its own
+        h.power.setPadding(pad, pad, pad, pad);
+        h.power.setImageTintList(ColorStateList.valueOf(active ? Color.WHITE : textOff));
         h.power.setContentDescription((d.on ? "Turn off " : "Turn on ") + d.name);
         h.power.setOnClickListener(v -> callbacks.onPowerClick(d));
     }

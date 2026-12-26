@@ -1,5 +1,6 @@
 package com.iot.tuyaapp.ui;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -18,6 +19,7 @@ import com.google.android.material.navigation.NavigationView;
 import com.iot.tuyaapp.R;
 import com.iot.tuyaapp.control.Controllers;
 import com.iot.tuyaapp.control.DeviceController;
+import com.iot.tuyaapp.data.AppLock;
 import com.iot.tuyaapp.data.HomeRepository;
 import com.iot.tuyaapp.data.Session;
 import com.iot.tuyaapp.tuya.TuyaAccount;
@@ -202,12 +204,18 @@ public class MainActivity extends BaseActivity {
 
     /** Called from the profile screen. */
     public void signOut() {
-        Session session = new Session(this);
+        signOut(this);
+    }
+
+    /** Also turns the app lock off: the next user does not know its PIN. */
+    static void signOut(Activity from) {
+        Session session = new Session(from);
         Controllers.reset();
-        repo.close();
+        HomeRepository.get(from).close();
         if (!session.isDemo()) TuyaAccount.signOut();
         session.end();
-        startActivity(new Intent(this, LoginActivity.class));
-        finish();
+        new AppLock(from).clear();
+        from.startActivity(new Intent(from, LoginActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
     }
 }

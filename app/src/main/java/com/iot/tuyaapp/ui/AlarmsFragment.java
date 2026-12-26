@@ -39,7 +39,7 @@ public class AlarmsFragment extends Fragment implements HomeRepository.Listener 
         TextView meta = row.findViewById(R.id.alarmMeta);
         TextView ack = row.findViewById(R.id.alarmAck);
         int color = a.acknowledged && a.active ? Ui.color(row.getContext(), R.attr.colorPrimary)
-                : ContextCompat.getColor(row.getContext(), a.acknowledged ? R.color.muted : R.color.danger);
+                : a.acknowledged ? Ui.color(row.getContext(), R.attr.appMuted) : ContextCompat.getColor(row.getContext(), R.color.danger);
         icon.setImageTintList(ColorStateList.valueOf(color));
         message.setText(a.message);
         StringBuilder sb = new StringBuilder();

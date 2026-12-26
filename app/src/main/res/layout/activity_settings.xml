@@ -13,7 +13,7 @@
         app:navigationContentDescription="Back"
         app:navigationIcon="@drawable/ic_back"
         app:title="Settings"
-        app:titleTextColor="@android:color/white" />
+        app:titleTextColor="?attr/appText" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -68,7 +68,7 @@
                 android:layout_width="match_parent"
                 android:layout_marginTop="12dp"
                 android:text="Example: Living Room, 22.5 °C"
-                android:textColor="@android:color/white"
+                android:textColor="?attr/appText"
                 android:textSize="16sp" />
 
             <TextView
@@ -81,13 +81,41 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:orientation="horizontal" />
+                android:orientation="vertical" />
 
             <TextView
                 style="@style/Label"
                 android:layout_width="match_parent"
                 android:layout_marginTop="12dp"
                 android:text="Both settings apply at once to the whole app and are kept on this phone. Room colours do not change; set them in the menu of a room." />
+
+            <TextView
+                style="@style/SectionTitle"
+                android:layout_marginTop="24dp"
+                android:text="App lock" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/lockSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="Ask for a PIN"
+                android:textColor="?attr/appText"
+                android:textSize="15sp" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/fingerprintSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="Unlock with fingerprint"
+                android:textColor="?attr/appText"
+                android:textSize="15sp" />
+
+            <TextView
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:text="The app locks when it starts and after 30 seconds in the background. The lock works without internet and only on this phone." />
 
         </LinearLayout>
     </ScrollView>

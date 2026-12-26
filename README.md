@@ -60,13 +60,14 @@ Prices, according to the README of Tuya's SDK sample: the Development edition is
 | Use a picture as room background | The three dots on its tile > *Room image*, then a picture stored on the phone. *Remove image*, or choosing a colour, brings the colour back |
 | Move rooms or devices | Tap the hand icon at the top of *My Home* or of a room, then drag the tiles by their handle |
 | Move or delete devices | In the room, hold and drag a device to move it. To delete, tap the pencil at the top, select devices and tap the waste bin |
-| Change font size (4) or colour theme (5) | Menu > *Settings* |
+| Change font size (4) or colour theme (6: five dark ones and White) | Menu > *Settings* |
+| Lock the app with a PIN or fingerprint | Menu > *Settings* > *App lock*. Works without internet. *Forgot PIN?* signs you out |
 | Read short instructions in the app | Menu > *Help* |
 
 The logo at the top of the menu is `app/src/main/res/drawable/logo.xml`. To use your own picture, delete that file and put a
 `logo.png` in the same folder.
 
-A **red point** at the top right of a tile means a new alarm that you have not confirmed yet, for example a door that was
+A **red point** on a room, or next to the picture of a device, means a new alarm that you have not confirmed yet, for example a door that was
 opened or a device that went offline. Confirm it on the *Alarms* page.
 
 Buy devices that say **"Bluetooth Mesh"** or **"SIG Mesh"**. "Bluetooth" or "BLE" alone is a different kind and cannot be paired

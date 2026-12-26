@@ -48,5 +48,5 @@
         android:contentDescription="Drag to reorder"
         android:padding="8dp"
         android:src="@drawable/ic_drag"
-        app:tint="@color/muted" />
+        app:tint="?attr/appMuted" />
 </LinearLayout>

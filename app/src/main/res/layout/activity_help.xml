@@ -13,7 +13,7 @@
         app:navigationContentDescription="Back"
         app:navigationIcon="@drawable/ic_back"
         app:title="Help"
-        app:titleTextColor="@android:color/white" />
+        app:titleTextColor="?attr/appText" />
 
     <ScrollView
         android:layout_width="match_parent"

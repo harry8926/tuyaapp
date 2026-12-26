@@ -13,7 +13,7 @@
         app:navigationContentDescription="Back"
         app:navigationIcon="@drawable/ic_back"
         app:title="Add device"
-        app:titleTextColor="@android:color/white" />
+        app:titleTextColor="?attr/appText" />
 
     <LinearLayout
         android:layout_width="match_parent"

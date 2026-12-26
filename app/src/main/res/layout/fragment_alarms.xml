@@ -11,7 +11,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Alarms"
-        android:textColor="@android:color/white"
+        android:textColor="?attr/appText"
         android:textSize="28sp"
         android:textStyle="bold" />
 
@@ -45,7 +45,7 @@
             android:layout_weight="1"
             android:text="Clear resolved"
             android:textAllCaps="false"
-            android:textColor="@android:color/white"
+            android:textColor="?attr/appText"
             app:cornerRadius="12dp"
             app:strokeColor="?attr/appSurface2" />
     </LinearLayout>
@@ -67,7 +67,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:text="No alarms. Everything is fine."
-            android:textColor="@color/muted"
+            android:textColor="?attr/appMuted"
             android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>

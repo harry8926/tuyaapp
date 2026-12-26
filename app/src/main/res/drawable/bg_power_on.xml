@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Power button of a device tile: as large as the device picture (28dp) inside a 44dp area that can be tapped -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/bg_circle_accent"
+    android:inset="8dp" />

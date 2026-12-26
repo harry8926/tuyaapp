@@ -3,4 +3,11 @@
     <attr name="appBackground" format="color" />
     <attr name="appSurface" format="color" />
     <attr name="appSurface2" format="color" />
+    <!-- Text and icons on the background and surfaces above; what lies on a room colour or an accent button is always white -->
+    <attr name="appText" format="color" />
+    <attr name="appMuted" format="color" />
+    <attr name="appIcon" format="color" />
+    <!-- Device tiles -->
+    <attr name="appTileOn" format="color" />
+    <attr name="appTileOff" format="color" />
 </resources>

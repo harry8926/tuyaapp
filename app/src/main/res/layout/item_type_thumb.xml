@@ -30,6 +30,6 @@
         android:ellipsize="end"
         android:gravity="center"
         android:lines="2"
-        android:textColor="@android:color/white"
+        android:textColor="?attr/appText"
         android:textSize="11sp" />
 </LinearLayout>

@@ -19,7 +19,7 @@
             app:navigationContentDescription="Open navigation menu"
             app:navigationIcon="@drawable/ic_menu"
             app:title="My Home"
-            app:titleTextColor="@android:color/white" />
+            app:titleTextColor="?attr/appText" />
 
         <FrameLayout
             android:id="@+id/container"

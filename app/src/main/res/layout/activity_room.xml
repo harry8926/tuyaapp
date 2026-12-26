@@ -18,6 +18,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            android:theme="@style/OnRoomColour"
             app:navigationContentDescription="Back"
             app:navigationIcon="@drawable/ic_back"
             app:titleTextColor="@android:color/white" />
@@ -66,7 +67,7 @@
             android:gravity="center"
             android:padding="24dp"
             android:text="No devices in this room yet.\nTap a device type in the bar below, or swipe it up, to add it."
-            android:textColor="@color/muted"
+            android:textColor="?attr/appMuted"
             android:visibility="gone" />
 
         <TextView
@@ -76,7 +77,7 @@
             android:background="@drawable/bg_drop_zone"
             android:gravity="center"
             android:text="Release to add to this room"
-            android:textColor="@android:color/white"
+            android:textColor="?attr/appText"
             android:textSize="16sp"
             android:textStyle="bold"
             android:visibility="gone" />
@@ -105,7 +106,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Add devices"
-                android:textColor="@android:color/white"
+                android:textColor="?attr/appText"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
