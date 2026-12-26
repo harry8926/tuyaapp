@@ -62,7 +62,7 @@ final class MeshPairing implements DevicePairing {
         controller.setPairing(true);
         found.clear();
         listener.onFound(new ArrayList<>());
-        scan = new MeshScan(MeshConnection.PROVISIONING, new MeshScan.Listener() {
+        scan = new MeshScan(MeshConnection.PROVISIONING, false, new MeshScan.Listener() {
             @Override
             public void onDevice(ScanResult r, byte[] data) {
                 String address = r.getDevice().getAddress();
@@ -154,7 +154,7 @@ final class MeshPairing implements DevicePairing {
     // ------------------------------------------------------------------ step 2
 
     private void findMember() {
-        scan = new MeshScan(MeshConnection.PROXY, new MeshScan.Listener() {
+        scan = new MeshScan(MeshConnection.PROXY, false, new MeshScan.Listener() {
             @Override
             public void onDevice(ScanResult r, byte[] data) {
                 // Any member would do as proxy, but the new device itself is certainly in reach.

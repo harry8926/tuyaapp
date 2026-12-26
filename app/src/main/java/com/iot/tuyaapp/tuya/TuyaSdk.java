@@ -12,7 +12,9 @@ import com.iot.tuyaapp.BuildConfig;
 import com.iot.tuyaapp.control.Controllers;
 import com.iot.tuyaapp.data.HomeRepository;
 import com.iot.tuyaapp.data.Session;
+import com.iot.tuyaapp.service.HomeService;
 import com.iot.tuyaapp.ui.LoginActivity;
+import com.iot.tuyaapp.util.NotificationHelper;
 import com.thingclips.smart.home.sdk.ThingHomeSdk;
 
 /** Starts Tuya's SDK, if the app was built with keys. Without keys only the demo works. */
@@ -70,8 +72,12 @@ public final class TuyaSdk {
         Controllers.reset();
         HomeRepository.get(app).close();
         session.end();
+        HomeService.update(app); // stops it
+        NotificationHelper.removeAll(app);
+        String message = "Your Tuya login has expired. Please sign in again.";
+        NotificationHelper.showSignIn(app, message); // Android opens no page while the app is in the background
         app.startActivity(new Intent(app, LoginActivity.class)
-                .putExtra(LoginActivity.EXTRA_MESSAGE, "Your Tuya login has expired. Please sign in again.")
+                .putExtra(LoginActivity.EXTRA_MESSAGE, message)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
     }
 

@@ -80,8 +80,8 @@ public final class TuyaController implements DeviceController {
     @Override
     public void startUpdates() {
         main.removeCallbacks(stopMesh);
-        if (clients++ > 0 || closed) return;
-        startMesh();
+        if (closed) return;
+        if (clients++ == 0) startMesh();
         if (loadedAt == 0 || System.currentTimeMillis() - loadedAt > RELOAD_MS) refresh(null);
     }
 

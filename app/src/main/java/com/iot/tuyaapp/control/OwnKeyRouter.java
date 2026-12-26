@@ -122,6 +122,12 @@ final class OwnKeyRouter implements DeviceController {
     }
 
     @Override
+    public void watch(boolean on) {
+        tuya.watch(on);
+        own.watch(on);
+    }
+
+    @Override
     public void close() {
         tuya.close();
         own.close();

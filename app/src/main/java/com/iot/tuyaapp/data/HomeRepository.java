@@ -1,6 +1,9 @@
 package com.iot.tuyaapp.data;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.util.AtomicFile;
 import android.util.Log;
 
@@ -64,6 +67,8 @@ public final class HomeRepository {
     private final List<Alarm> alarms = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
     private AlarmListener alarmListener;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final OfflineWatch offline = new OfflineWatch();
     private String user;
     private boolean simulation = true;
 
@@ -77,6 +82,7 @@ public final class HomeRepository {
     public void open(String username, boolean demo) {
         if (username.equals(user)) return;
         user = username;
+        offline.clear();
         rooms.clear();
         devices.clear();
         alarms.clear();
@@ -88,9 +94,13 @@ public final class HomeRepository {
             save();
         }
         notifyChanged();
+        main.removeCallbacks(checkOffline);
+        main.post(checkOffline); // devices may be missing since the last time
     }
 
     public void close() {
+        main.removeCallbacks(checkOffline);
+        offline.clear();
         user = null;
         alarmListener = null;
         rooms.clear();
@@ -278,6 +288,7 @@ public final class HomeRepository {
         if (other != null && other != d) {
             for (Device r : devices) if (r.hubId.equals(other.id)) r.hubId = d.id;
             devices.remove(other);
+            offline.remove(other.id);
             removeAlarmsOf(other.id);
             renumber(other.roomId);
         }
@@ -473,6 +484,7 @@ public final class HomeRepository {
 
     private void drop(Device d) {
         devices.remove(d);
+        offline.remove(d.id);
         removeAlarmsOf(d.id);
         renumber(d.roomId);
         for (Device r : devices) if (r.hubId.equals(d.id)) r.hubId = "";
@@ -608,7 +620,7 @@ public final class HomeRepository {
 
     private void evaluateAlarms(Device d) {
         if (d.isRemote()) return; // the hub raises the alarm
-        check(d, Alarm.OFFLINE, d.isSetUp() && !d.online, d.name + " is offline");
+        checkOffline(d);
         if (d.has(Caps.BATTERY)) {
             check(d, Alarm.BATTERY_LOW, d.online && d.battery <= 15,
                     d.name + " battery is low (" + d.battery + "%)");
@@ -623,6 +635,26 @@ public final class HomeRepository {
                     String.format(Locale.US, "%s: temperature %.1f°C is below %.1f°C", d.name, d.temperature, d.tempMin));
         }
     }
+
+    private void checkOffline(Device d) {
+        if (!d.isSetUp()) {
+            offline.remove(d.id);
+            check(d, Alarm.OFFLINE, false, "");
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (offline.set(d.id, MeshKeys.isOwnId(d.tuyaId) ? "own" : "tuya", d.online, now)) {
+            main.postDelayed(checkOffline, OfflineWatch.WAIT_MS + 500);
+        }
+        if (d.online) check(d, Alarm.OFFLINE, false, "");
+        else if (offline.isAlarm(d.id, now)) check(d, Alarm.OFFLINE, true, d.name + " is offline");
+        // else: not known yet, an earlier alarm stays
+    }
+
+    private final Runnable checkOffline = () -> {
+        for (Device d : new ArrayList<>(devices)) if (!d.isRemote()) checkOffline(d);
+        if (isOpen()) notifyChanged();
+    };
 
     /** Raises an alarm when a condition starts, and marks it resolved when the condition ends. */
     private void check(Device d, String kind, boolean condition, String message) {

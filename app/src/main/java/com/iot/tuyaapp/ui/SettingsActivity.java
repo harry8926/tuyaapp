@@ -1,17 +1,26 @@
 package com.iot.tuyaapp.ui;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.ContextThemeWrapper;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButtonToggleGroup;
@@ -19,11 +28,15 @@ import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.iot.tuyaapp.R;
 import com.iot.tuyaapp.data.AppLock;
 import com.iot.tuyaapp.data.AppSettings;
+import com.iot.tuyaapp.data.Session;
+import com.iot.tuyaapp.service.HomeService;
 
-/** Font size, colour theme and app lock. */
+/** Font size, colour theme, alarms in the background and app lock. */
 public class SettingsActivity extends BaseActivity {
     private static final int[] FONT_BUTTONS = {R.id.font0, R.id.font1, R.id.font2, R.id.font3};
     private static final int THEMES_PER_ROW = 3;
+
+    private ActivityResultLauncher<String> permission;
 
     public static Intent intent(Context c) {
         return new Intent(c, SettingsActivity.class);
@@ -48,6 +61,8 @@ public class SettingsActivity extends BaseActivity {
             }
         });
 
+        permission = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> showBackground());
+
         LinearLayout themes = findViewById(R.id.themeRow), row = null;
         for (int i = 0; i < AppSettings.THEME_NAMES.length; i++) {
             if (i % THEMES_PER_ROW == 0) themes.addView(row = new LinearLayout(this));
@@ -58,6 +73,7 @@ public class SettingsActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        showBackground();
         AppLock lock = new AppLock(this);
         SwitchMaterial pin = findViewById(R.id.lockSwitch), finger = findViewById(R.id.fingerprintSwitch);
         pin.setChecked(lock.isOn());
@@ -69,6 +85,30 @@ public class SettingsActivity extends BaseActivity {
         Ui.show(finger, lock.isOn() && LockActivity.hasFingerprint(this));
         finger.setChecked(lock.useFingerprint());
         finger.setOnClickListener(v -> lock.setUseFingerprint(finger.isChecked()));
+    }
+
+    private void showBackground() {
+        AppSettings settings = new AppSettings(this);
+        boolean on = settings.background();
+        SwitchMaterial background = findViewById(R.id.backgroundSwitch);
+        background.setChecked(on);
+        background.setOnClickListener(v -> {
+            settings.setBackground(background.isChecked());
+            HomeService.update(this);
+            showBackground();
+        });
+        View battery = findViewById(R.id.btnBattery), location = findViewById(R.id.btnLocation);
+        Ui.show(battery, on && !getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()));
+        battery.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                Uri.parse("package:" + getPackageName()))));
+        boolean ask = on && !new Session(this).isDemo()
+                && checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED;
+        Ui.show(location, ask);
+        Ui.show(findViewById(R.id.locationHint), ask);
+        // Android gives the second permission only together with, or after, the first.
+        location.setOnClickListener(v -> permission.launch(
+                checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        ? Manifest.permission.ACCESS_BACKGROUND_LOCATION : Manifest.permission.ACCESS_FINE_LOCATION));
     }
 
     private LinearLayout swatch(AppSettings settings, int theme) {

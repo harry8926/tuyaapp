@@ -43,8 +43,12 @@ final class MeshScan {
     private final ScanCallback callback;
     private boolean stopped;
 
-    /** Check {@link #problem} first. */
-    MeshScan(UUID service, Listener listener) {
+    /**
+     * Check {@link #problem} first.
+     *
+     * @param saving needs less battery, but finds devices later
+     */
+    MeshScan(UUID service, boolean saving, Listener listener) {
         ParcelUuid id = new ParcelUuid(service);
         BluetoothAdapter bluetooth = BluetoothAdapter.getDefaultAdapter();
         scanner = bluetooth == null ? null : bluetooth.getBluetoothLeScanner();
@@ -69,7 +73,7 @@ final class MeshScan {
             return;
         }
         scanner.startScan(Collections.singletonList(new ScanFilter.Builder().setServiceUuid(id).build()),
-                new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), callback);
+                new ScanSettings.Builder().setScanMode(saving ? ScanSettings.SCAN_MODE_LOW_POWER : ScanSettings.SCAN_MODE_LOW_LATENCY).build(), callback);
     }
 
     void stop() {

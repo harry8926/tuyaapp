@@ -72,6 +72,7 @@ Prices, according to the README of Tuya's SDK sample: the Development edition is
 | Move or delete devices | In the room, hold and drag a device to move it. To delete, tap the pencil at the top, select devices and tap the waste bin |
 | Control devices by voice, without internet | The microphone at the top of *My Home* or of a room, or menu > *Voice command* (section 10) |
 | Change font size (4) or colour theme (6: five dark ones and White) | Menu > *Settings* |
+| Get alarms while the app is closed | On from the first sign-in, also after a restart of the phone. Off: Menu > *Settings* > *Alarms in the background*. *OK* on the notification confirms the alarm |
 | Lock the app with a PIN or fingerprint | Menu > *Settings* > *App lock*. Works without internet. *Forgot PIN?* signs you out |
 | Share or back up rooms and devices | Menu > *Room info* (section 9) |
 | Share or back up the own mesh keys | Menu > *Mesh keys* (section 9) |
@@ -133,6 +134,7 @@ Infrared is one-way: the app shows what it sent last, not what the appliance rea
 | `demo/` | the same functions without real devices |
 | `control/` | the interfaces both share; `Controllers` chooses Tuya or demo |
 | `voice/` | voice commands: microphone, recognizer, understanding, sending (section 10). `com/k2fsa/` has the Java classes of the recognizer |
+| `service/` | keeps the app running in the background, starts it with the phone |
 | `data/`, `model/` | rooms, devices and alarms, stored on the phone |
 | `ui/` | the screens |
 
@@ -155,7 +157,16 @@ Demo on an x86 emulator: `./gradlew --offline assembleDebug -PnoNative` (Tuya ha
 - Lamps: on/off, brightness and warm/neutral/cold. There is no colour picker.
 - Products of unknown kind are listed without controls.
 - If an account has several Tuya homes, the app uses the first one.
-- Alarms only work while the app is running.
+- Alarms come only while the background service runs (or the app is open) and the phone reaches the devices: by Bluetooth nearby, or
+  through the internet for devices of a Tuya account with a gateway. Out of reach of everything, no alarm comes.
+- "Offline" is an alarm only when the device is missing for 20 seconds while others of the same kind (Tuya, or own keys) still answer. So a
+  home with a single device gives no offline alarm.
+- After a restart of the phone, Android allows the Bluetooth search only with the location permission "Allow all the time" (*Settings* has a
+  button for it). Without it, open the app once. "Force stop" in Android's settings ends the service until the app is opened again.
+- Some manufacturers stop background apps to save battery. Use *Do not let Android delay alarms* in *Settings*, and allow the app in the
+  phone's own battery settings.
+- While the phone sleeps, Android delays the app's timers, so "offline" alarms can come late.
+- While no screen is open, devices with own keys are searched and asked less often (every 60 instead of 30 seconds) to save battery.
 
 ## 7. How the app talks to a device (Bluetooth protocol)
 

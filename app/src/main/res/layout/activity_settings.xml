@@ -92,6 +92,48 @@
             <TextView
                 style="@style/SectionTitle"
                 android:layout_marginTop="24dp"
+                android:text="Alarms in the background" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/backgroundSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="Keep running and show alarms"
+                android:textColor="?attr/appText"
+                android:textSize="15sp" />
+
+            <TextView
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:text="Shows alarms while the app is closed, also after the phone was restarted. Needs some battery and a permanent notification." />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBattery"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Do not let Android delay alarms"
+                android:textAllCaps="false" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLocation"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Allow Bluetooth after a restart"
+                android:textAllCaps="false" />
+
+            <TextView
+                android:id="@+id/locationHint"
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:text="Android asks for the location: choose &quot;Allow all the time&quot;. The app does not use your location. Without this, open the app once after a restart." />
+
+            <TextView
+                style="@style/SectionTitle"
+                android:layout_marginTop="24dp"
                 android:text="App lock" />
 
             <com.google.android.material.switchmaterial.SwitchMaterial

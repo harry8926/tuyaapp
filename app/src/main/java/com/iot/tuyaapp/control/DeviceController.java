@@ -74,6 +74,12 @@ public interface DeviceController {
     /** Call in onStop, once per startUpdates(). */
     void stopUpdates();
 
+    /** The service stays connected while no screen is visible. Call it once with true, later once with false. */
+    default void watch(boolean on) {
+        if (on) startUpdates();
+        else stopUpdates();
+    }
+
     /** Signing out: disconnects and forgets everything. */
     void close();
 }

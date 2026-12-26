@@ -22,6 +22,7 @@ import com.iot.tuyaapp.control.DeviceController;
 import com.iot.tuyaapp.data.AppLock;
 import com.iot.tuyaapp.data.HomeRepository;
 import com.iot.tuyaapp.data.Session;
+import com.iot.tuyaapp.service.HomeService;
 import com.iot.tuyaapp.tuya.TuyaAccount;
 import com.iot.tuyaapp.util.NotificationHelper;
 
@@ -56,6 +57,7 @@ public class MainActivity extends BaseActivity {
         controller = Controllers.get(this);
         Context app = getApplicationContext();
         repo.setAlarmListener((alarm, device) -> NotificationHelper.showAlarm(app, alarm));
+        HomeService.update(this);
 
         setContentView(R.layout.activity_main);
         nav = findViewById(R.id.bottomNav);
@@ -223,6 +225,8 @@ public class MainActivity extends BaseActivity {
         HomeRepository.get(from).close();
         if (!session.isDemo() && !session.isLocal()) TuyaAccount.signOut();
         session.end();
+        HomeService.update(from); // stops it
+        NotificationHelper.removeAll(from);
         new AppLock(from).clear();
         from.startActivity(new Intent(from, LoginActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));

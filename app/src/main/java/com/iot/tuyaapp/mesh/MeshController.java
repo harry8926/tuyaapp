@@ -20,7 +20,7 @@ import java.util.Random;
 
 /**
  * Controls devices that were paired with the app's own keys: Bluetooth only, no Tuya account and no internet. While a
- * screen is open the phone is connected to one of them, the proxy, which passes the messages on to the others.
+ * screen is open or the service runs, the phone is connected to one of them, the proxy, which passes the messages on to the others.
  */
 public final class MeshController implements DeviceController {
     /** Moving from one screen to the next must not drop the connection. */
@@ -30,6 +30,10 @@ public final class MeshController implements DeviceController {
     private static final long OFFLINE_MS = 15_000;
     /** A switch that was pressed by hand is noticed this late. */
     private static final long POLL_MS = 30_000;
+    /** The same while no screen is open, to save battery. */
+    private static final long SLOW_RETRY_MS = 30_000, SLOW_POLL_MS = 60_000;
+    /** Android quietly ends a search after 30 minutes. */
+    private static final long RESTART_SCAN_MS = 20 * 60_000;
     private static final String NOT_OWN = "Only devices paired with your own keys work without a Tuya account.";
 
     private final Context app;
@@ -37,6 +41,8 @@ public final class MeshController implements DeviceController {
     private final MeshStore store;
     private final Handler main = new Handler(Looper.getMainLooper());
     private int clients;
+    /** The service wants the connection, also without a screen. */
+    private boolean watching;
     private boolean closed, pairing;
     private String status = "Own keys: not connected";
     private int counter = new Random().nextInt(256);
@@ -65,7 +71,9 @@ public final class MeshController implements DeviceController {
     @Override
     public void startUpdates() {
         main.removeCallbacks(stop);
-        if (clients++ == 0) connect();
+        if (clients++ > 0) return;
+        if (scan != null) stopScan(); // search faster now
+        connect();
     }
 
     @Override
@@ -73,7 +81,30 @@ public final class MeshController implements DeviceController {
         if (clients > 0 && --clients == 0) main.postDelayed(stop, STOP_DELAY_MS);
     }
 
-    private final Runnable stop = this::disconnect;
+    @Override
+    public void watch(boolean on) {
+        watching = on;
+        if (on) connect();
+        else if (clients == 0) main.postDelayed(stop, STOP_DELAY_MS);
+    }
+
+    private boolean needed() {
+        return !closed && !pairing && (clients > 0 || watching);
+    }
+
+    /** The last screen was closed. */
+    private final Runnable stop = () -> {
+        if (!needed()) {
+            disconnect();
+        } else if (scan != null) {
+            stopScan();
+            connect(); // search more slowly now
+        }
+    };
+    private final Runnable restartScan = () -> {
+        stopScan();
+        connect();
+    };
     private final Runnable retry = this::connect;
     private final Runnable poll = this::poll;
     /** Runs {@link #unreachable}; further failed tries must not put it off. */
@@ -84,7 +115,7 @@ public final class MeshController implements DeviceController {
     };
 
     private void connect() {
-        if (closed || pairing || clients == 0 || scan != null || connection != null) return;
+        if (!needed() || scan != null || connection != null) return;
         if (!hasDevices()) {
             setStatus("No own-key devices yet");
             return;
@@ -97,7 +128,8 @@ public final class MeshController implements DeviceController {
             return;
         }
         setStatus("Searching for your devices…");
-        scan = new MeshScan(MeshConnection.PROXY, new MeshScan.Listener() {
+        main.postDelayed(restartScan, RESTART_SCAN_MS);
+        scan = new MeshScan(MeshConnection.PROXY, clients == 0, new MeshScan.Listener() {
             @Override
             public void onDevice(ScanResult r, byte[] data) {
                 if (scan == null || !MeshScan.isOurs(data, store.keys(), null)) return;
@@ -126,10 +158,11 @@ public final class MeshController implements DeviceController {
 
     private void retryLater() {
         main.removeCallbacks(retry);
-        main.postDelayed(retry, RETRY_MS);
+        main.postDelayed(retry, clients == 0 ? SLOW_RETRY_MS : RETRY_MS);
     }
 
     private void stopScan() {
+        main.removeCallbacks(restartScan);
         if (scan != null) scan.stop();
         scan = null;
     }
@@ -161,6 +194,7 @@ public final class MeshController implements DeviceController {
     @Override
     public void close() {
         closed = true;
+        watching = false;
         clients = 0;
         disconnect();
         main.removeCallbacksAndMessages(null);
@@ -223,7 +257,7 @@ public final class MeshController implements DeviceController {
     private void poll() {
         main.removeCallbacks(poll);
         if (net == null) return;
-        main.postDelayed(poll, POLL_MS);
+        main.postDelayed(poll, clients == 0 ? SLOW_POLL_MS : POLL_MS);
         for (Device d : own()) {
             MeshNode n = node(d);
             if (n == null || n.switches.length == 0) {

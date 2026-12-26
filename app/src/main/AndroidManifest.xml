@@ -15,6 +15,12 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Scanning the QR code with mesh keys. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- The service: alarms while no screen is open, also after the phone was switched on. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Android allows Bluetooth searches of a service that no screen started only with this. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <!-- Voice commands, recognized on the phone. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -36,6 +42,20 @@
         <!-- From local.properties; empty = demo only. -->
         <meta-data android:name="THING_SMART_APPKEY" android:value="${TUYA_APP_KEY}" />
         <meta-data android:name="THING_SMART_SECRET" android:value="${TUYA_APP_SECRET}" />
+
+        <service
+            android:name=".service.HomeService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice|location" />
+
+        <receiver
+            android:name=".service.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <activity
             android:name=".ui.SplashActivity"

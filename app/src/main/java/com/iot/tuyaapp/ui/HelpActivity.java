@@ -82,6 +82,14 @@ public class HelpActivity extends BaseActivity {
                     "A red point on a room, or next to the picture of a device, is a new alarm, for example an opened door or a device that went offline.\n"
                             + "\n"
                             + "Confirm it on the Alarms page and the point disappears."),
+            new Topic(R.drawable.ic_bell, "Alarms while the app is closed",
+                    "The app keeps running in the background and shows alarms as notifications, also after the phone was restarted. \"OK\" on the notification confirms the alarm.\n"
+                            + "\n"
+                            + "The phone must reach the devices: by Bluetooth nearby, or through the internet for devices of a Tuya account with a gateway.\n"
+                            + "\n"
+                            + "When you leave home and all devices are out of reach, this is no alarm. A device that is missing while others still answer is one, after 20 seconds.\n"
+                            + "\n"
+                            + "Turn it off, or keep Android from delaying alarms, in \"Settings\"."),
             new Topic(R.drawable.ic_warning, "A device is offline or does not react",
                     "• Check that the device has power.\n"
                             + "• Turn on Bluetooth on the phone and go nearer to the device.\n"

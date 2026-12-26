@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 import com.iot.tuyaapp.R;
 
-/** Font size, colour theme and language of voice commands, the same for every user of this phone. */
+/** Font size, colour theme, language of voice commands and running in the background, the same for every user of this phone. */
 public final class AppSettings {
     public static final float[] FONT_SCALES = {0.85f, 1f, 1.15f, 1.3f};
     public static final String[] THEME_NAMES = {"Orange", "Blue", "Green", "Purple", "Pink", "White"};
@@ -14,6 +14,7 @@ public final class AppSettings {
 
     private static final String KEY_FONT = "font";
     private static final String KEY_THEME = "theme";
+    private static final String KEY_BACKGROUND = "background";
     private static final String KEY_VOICE = "voice_language";
 
     private final SharedPreferences prefs;
@@ -47,6 +48,15 @@ public final class AppSettings {
 
     public void setVoiceLanguage(String code) {
         prefs.edit().putString(KEY_VOICE, code).apply();
+    }
+
+    /** The service watches the devices and shows alarms while no screen is open. */
+    public boolean background() {
+        return prefs.getBoolean(KEY_BACKGROUND, true);
+    }
+
+    public void setBackground(boolean on) {
+        prefs.edit().putBoolean(KEY_BACKGROUND, on).apply();
     }
 
     public static int style(int theme) {
