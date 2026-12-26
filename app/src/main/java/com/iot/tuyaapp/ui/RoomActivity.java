@@ -164,7 +164,7 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         }
         showTitle();
         showAllPower();
-        header.setBackground(RoomColors.gradient(room.colorIndex, 0));
+        header.setBackground(RoomImages.header(this, room));
         List<Device> list = repo.getDevices(roomId);
         double[] c = repo.roomClimate(roomId);
         climate.setText(String.format(Locale.US, "%s  ·  %s humidity  ·  %d device%s",
@@ -450,7 +450,7 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
 
     // ------------------------------------------------------------------ room menu
 
-    /** Switch all devices of a room, rename, recolour or delete it; shared with the room tiles. */
+    /** Switch all devices of a room, rename it, change its colour or image, or delete it; shared with the room tiles. */
     static void handleRoomMenu(Context c, HomeRepository repo, Room room, int itemId, Runnable onDeleted) {
         if (itemId == R.id.room_all_on || itemId == R.id.room_all_off) {
             AllPower.start(c, repo.getDevices(room.id), itemId == R.id.room_all_on);
@@ -458,6 +458,8 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
             Dialogs.prompt(c, "Rename room", room.name, "Room name", name -> repo.renameRoom(room.id, name));
         } else if (itemId == R.id.room_color) {
             Dialogs.pickColor(c, room.colorIndex, color -> repo.setRoomColor(room.id, color));
+        } else if (itemId == R.id.room_image) {
+            Dialogs.roomImage(c, repo, room);
         } else if (itemId == R.id.room_delete) {
             confirmDelete(c, repo, room, onDeleted);
         }

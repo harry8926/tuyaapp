@@ -57,6 +57,7 @@ Prices, according to the README of Tuya's SDK sample: the Development edition is
 | Add, move or delete rooms | On *My Home*, tap the pencil at the top. Then tap *Add room*, hold and drag a room, or select rooms and tap the waste bin |
 | Turn everything on or off | *My Home* > *All on* / *All off*. For one room: the same buttons inside the room, or the three dots on its tile |
 | Rename, recolour or delete a room | The three dots on its tile |
+| Use a picture as room background | The three dots on its tile > *Room image*, then a picture stored on the phone. *Remove image*, or choosing a colour, brings the colour back |
 | Move rooms or devices | Tap the hand icon at the top of *My Home* or of a room, then drag the tiles by their handle |
 | Move or delete devices | In the room, hold and drag a device to move it. To delete, tap the pencil at the top, select devices and tap the waste bin |
 | Change font size (4) or colour theme (5) | Menu > *Settings* |
@@ -132,7 +133,7 @@ Demo on an x86 emulator: `./gradlew --offline assembleDebug -PnoNative` (Tuya ha
   other remotes are left out: their power key only toggles, so *All off* could turn them on.
 - The infrared data has no carrier frequency. Sony, RC5 and RC6 remotes do not use the usual 38 kHz, so those TVs may react
   only from nearby or not at all.
-- Rooms, room colours, alarm limits and alarm history are kept on the phone only. They are not sent to Tuya.
+- Rooms, room colours and pictures, alarm limits and alarm history are kept on the phone only. They are not sent to Tuya.
 - Lamps: on/off, brightness and warm/neutral/cold. There is no colour picker.
 - Products of unknown kind are listed without controls.
 - If an account has several Tuya homes, the app uses the first one.

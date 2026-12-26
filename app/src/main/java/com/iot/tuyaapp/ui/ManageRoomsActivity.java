@@ -112,7 +112,7 @@ public class ManageRoomsActivity extends BaseActivity implements HomeRepository.
     }
 
     private void showRoomOptions(Room room) {
-        String[] options = {"Rename", "Change colour", "Delete"};
+        String[] options = {"Rename", "Change colour", "Change image", "Delete"};
         new AlertDialog.Builder(this)
                 .setTitle(room.name)
                 .setItems(options, (d, which) -> {
@@ -120,6 +120,8 @@ public class ManageRoomsActivity extends BaseActivity implements HomeRepository.
                         Dialogs.prompt(this, "Rename room", room.name, "Room name", n -> repo.renameRoom(room.id, n));
                     } else if (which == 1) {
                         Dialogs.pickColor(this, room.colorIndex, c -> repo.setRoomColor(room.id, c));
+                    } else if (which == 2) {
+                        Dialogs.roomImage(this, repo, room);
                     } else {
                         confirmDelete(room);
                     }
@@ -142,7 +144,13 @@ public class ManageRoomsActivity extends BaseActivity implements HomeRepository.
         @Override
         public void onBindViewHolder(@NonNull Holder h, int position) {
             Room room = rooms.get(position);
-            h.color.setBackgroundTintList(ColorStateList.valueOf(RoomColors.primary(room.colorIndex)));
+            if (room.image.isEmpty()) {
+                h.color.setBackgroundResource(R.drawable.bg_dot);
+                h.color.setBackgroundTintList(ColorStateList.valueOf(RoomColors.primary(room.colorIndex)));
+            } else {
+                h.color.setBackgroundTintList(null);
+                h.color.setBackground(RoomImages.tile(ManageRoomsActivity.this, room, Dialogs.dp(ManageRoomsActivity.this, 14)));
+            }
             h.name.setText(room.name);
             int count = repo.getDevices(room.id).size();
             h.count.setText(count == 1 ? "1 device" : count + " devices");

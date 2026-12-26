@@ -80,6 +80,12 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.RoomImageActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
             android:name=".ui.SettingsActivity"
             android:exported="false" />
     </application>

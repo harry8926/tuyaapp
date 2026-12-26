@@ -4,5 +4,6 @@
     <item android:id="@+id/room_all_off" android:title="Turn all off" />
     <item android:id="@+id/room_rename" android:title="Rename room" />
     <item android:id="@+id/room_color" android:title="Room colour" />
+    <item android:id="@+id/room_image" android:title="Room image" />
     <item android:id="@+id/room_delete" android:title="Delete room" />
 </menu>

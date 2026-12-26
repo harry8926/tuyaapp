@@ -147,11 +147,32 @@ public final class HomeRepository {
         notifyChanged();
     }
 
+    /** The colour replaces a picture. */
     public void setRoomColor(String id, int colorIndex) {
         Room r = getRoom(id);
         if (r == null) return;
         r.colorIndex = colorIndex;
+        dropImage(r);
         notifyChanged();
+    }
+
+    /** Folder of the rooms' background pictures. */
+    public File roomImageDir() {
+        return new File(app.getFilesDir(), "room_images");
+    }
+
+    /** @param fileName a picture that was just written to {@link #roomImageDir()} */
+    public void setRoomImage(String id, String fileName) {
+        Room r = getRoom(id);
+        if (r == null) return;
+        dropImage(r);
+        r.image = fileName;
+        notifyChanged();
+    }
+
+    private void dropImage(Room r) {
+        if (!r.image.isEmpty() && !new File(roomImageDir(), r.image).delete()) Log.w(TAG, "Picture was already gone");
+        r.image = "";
     }
 
     /** Deletes the room; its devices move to the first other room. The last room cannot be deleted. */
@@ -177,6 +198,7 @@ public final class HomeRepository {
                 d.roomId = target.id;
                 for (Alarm a : alarms) if (a.deviceId.equals(d.id)) a.roomId = target.id;
             }
+            dropImage(r);
             rooms.remove(r);
             any = true;
         }

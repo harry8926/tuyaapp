@@ -342,7 +342,7 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
             }
             Room room = rooms.get(position);
             double[] climate = repo.roomClimate(room.id);
-            h.tile.setBackground(RoomColors.tile(room.colorIndex, Dialogs.dp(h.itemView.getContext(), 20)));
+            h.tile.setBackground(RoomImages.tile(h.itemView.getContext(), room, Dialogs.dp(h.itemView.getContext(), 20)));
             h.name.setText(room.name);
             h.temp.setText(formatTemp(climate));
             h.humidity.setText(formatHumidity(climate));

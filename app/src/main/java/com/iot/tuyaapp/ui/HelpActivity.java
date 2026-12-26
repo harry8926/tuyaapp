@@ -47,7 +47,7 @@ public class HelpActivity extends BaseActivity {
                             + "• Move: hold a room and drag it. Or tap the hand icon at the top and drag rooms by their handle.\n"
                             + "• Delete: tap one or more rooms, then the waste bin. Their devices move to another room.\n"
                             + "\n"
-                            + "To rename a room or change its colour, tap the three dots on it."),
+                            + "To rename a room, change its colour or use a picture as its background, tap the three dots on it."),
             new Topic(R.drawable.ic_edit, "Move and delete devices",
                     "• Move: open the room, hold a device and drag it. Or tap the hand icon at the top and drag devices by their handle.\n"
                             + "• Delete: tap the pencil at the top, tap one or more devices, then the waste bin.\n"

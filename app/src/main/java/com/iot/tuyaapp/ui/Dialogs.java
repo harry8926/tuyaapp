@@ -67,6 +67,22 @@ public final class Dialogs {
                 .show();
     }
 
+    /** Chooses a picture from the phone as room background; with one set, it can also go back to the colour. */
+    public static void roomImage(Context c, HomeRepository repo, Room room) {
+        if (room.image.isEmpty()) {
+            c.startActivity(RoomImageActivity.intent(c, room.id));
+            return;
+        }
+        String[] items = {"Choose another image", "Remove image"};
+        new AlertDialog.Builder(c)
+                .setTitle("Room image")
+                .setItems(items, (d, which) -> {
+                    if (which == 0) c.startActivity(RoomImageActivity.intent(c, room.id));
+                    else repo.setRoomColor(room.id, room.colorIndex);
+                })
+                .show();
+    }
+
     /** Asks for a room name and colour, adds the room and returns it to the callback. */
     public static void addRoom(Context c, HomeRepository repo, java.util.function.Consumer<Room> done) {
         prompt(c, "New room", "", "Room name", name ->
