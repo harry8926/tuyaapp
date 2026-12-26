@@ -9,10 +9,12 @@ import com.thingclips.smart.android.user.bean.User;
 import com.thingclips.smart.home.sdk.ThingHomeSdk;
 import com.thingclips.smart.sdk.api.IResultCallback;
 
-/** Sign in, sign up and password reset with Tuya's cloud. An account name with "@" is an e-mail address, else a phone number. */
+/**
+ * Sign in, sign up and password reset with Tuya's cloud. New accounts have a user name (Tuya: "UID"). Signing in and
+ * resetting the password also work for accounts with an e-mail address or phone number.
+ */
 public final class TuyaAccount {
-    public static final int CODE_REGISTER = 1;
-    public static final int CODE_RESET_PASSWORD = 3;
+    private static final int CODE_RESET_PASSWORD = 3;
 
     public interface Callback {
         /** @param error a message for the user, or null when it worked */
@@ -25,8 +27,8 @@ public final class TuyaAccount {
         this.session = session;
     }
 
-    public static boolean isEmail(String account) {
-        return account.contains("@");
+    private static boolean isEmail(String account) {
+        return AccountName.kindOf(account) == AccountName.Kind.EMAIL;
     }
 
     public static boolean isSignedIn() {
@@ -45,15 +47,25 @@ public final class TuyaAccount {
                 fail(cb, code, error);
             }
         };
-        if (isEmail(account)) ThingHomeSdk.getUserInstance().loginWithEmail(country, account, password, result);
-        else ThingHomeSdk.getUserInstance().loginWithPhonePassword(country, account, password, result);
+        switch (AccountName.kindOf(account)) {
+            case EMAIL:
+                ThingHomeSdk.getUserInstance().loginWithEmail(country, account, password, result);
+                break;
+            case PHONE:
+                ThingHomeSdk.getUserInstance().loginWithPhonePassword(country, account, password, result);
+                break;
+            default:
+                ThingHomeSdk.getUserInstance().loginWithUid(country, AccountName.userName(account), password, result);
+        }
     }
 
-    public void register(String country, String account, String password, String code, Callback cb) {
+    /** Needs no verification code. Tuya cannot reset the password of such an account by e-mail or SMS. */
+    public void register(String country, String userName, String password, Callback cb) {
+        String name = AccountName.userName(userName);
         IRegisterCallback result = new IRegisterCallback() {
             @Override
             public void onSuccess(User user) {
-                TuyaSdk.onMain(() -> signedIn(user, country, account, cb));
+                TuyaSdk.onMain(() -> signedIn(user, country, name, cb));
             }
 
             @Override
@@ -61,8 +73,7 @@ public final class TuyaAccount {
                 fail(cb, errorCode, error);
             }
         };
-        if (isEmail(account)) ThingHomeSdk.getUserInstance().registerAccountWithEmail(country, account, password, code, result);
-        else ThingHomeSdk.getUserInstance().registerAccountWithPhone(country, account, password, code, result);
+        ThingHomeSdk.getUserInstance().registerAccountWithUid(country, name, password, result);
     }
 
     public void resetPassword(String country, String account, String code, String newPassword, Callback cb) {
@@ -82,8 +93,8 @@ public final class TuyaAccount {
     }
 
     /** Tuya sends a verification code by e-mail or SMS. */
-    public void sendCode(String country, String account, int purpose, Callback cb) {
-        ThingHomeSdk.getUserInstance().sendVerifyCodeWithUserName(account, "", country, purpose, new IResultCallback() {
+    public void sendCode(String country, String account, Callback cb) {
+        ThingHomeSdk.getUserInstance().sendVerifyCodeWithUserName(account, "", country, CODE_RESET_PASSWORD, new IResultCallback() {
             @Override
             public void onSuccess() {
                 TuyaSdk.onMain(() -> cb.onDone(null));

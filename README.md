@@ -46,6 +46,9 @@ Prices, according to the README of Tuya's SDK sample: the Development edition is
 ## 3. Use
 
 1. Tap *Continue* on the start screen, then choose *Create account*. When you are signed in, *Continue* opens your home.
+   A new account needs only a user name and a password. **The password cannot be reset**, because Tuya has no e-mail address or phone
+   number for it. The app takes the country from the SIM card or the phone's region; to sign in on another phone, enter the same
+   country calling code.
    Accounts of the "Tuya Smart" / "Smart Life" apps do **not** work here: every SDK app has its own users. A device that is already in one of those apps must be removed there first.
 2. Open a room, then tap a device type in the bar at the bottom, or swipe it up. The device is added at once, without a search.
 3. Its **properties** open. Set the **device ID**: type it, tap *Choose from my Tuya home*, or tap *Pair a new device*.
