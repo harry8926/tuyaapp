@@ -156,6 +156,9 @@ public class MainActivity extends BaseActivity {
                 selectTab(TAB_ALARMS);
             } else if (id == R.id.drawer_profile) {
                 selectTab(TAB_PROFILE);
+            } else if (id == R.id.drawer_voice) {
+                startActivity(VoiceActivity.intent(this, null));
+                return false;
             } else if (id == R.id.drawer_add_room) {
                 selectTab(TAB_HOME);
                 Dialogs.addRoom(this, repo, room -> startActivity(RoomActivity.intent(this, room.id)));

@@ -40,6 +40,19 @@ public class HelpActivity extends BaseActivity {
                             + "\"All on\" and \"All off\" on My Home switch the whole home. The same buttons inside a room switch only that room.\n"
                             + "\n"
                             + "They switch lamps, wall switches, relays, plugs and air conditioners. TVs and other remotes are left out, because their power key only toggles."),
+            new Topic(R.drawable.ic_mic, "Voice commands",
+                    "Tap the microphone at the top, on My Home or in a room, and speak. The app stops listening by itself when you are silent. It works without internet, and your voice stays on the phone.\n"
+                            + "\n"
+                            + "Languages: English, Chinese, Spanish, Russian, Japanese and Korean. Choose yours on the page; it is remembered.\n"
+                            + "\n"
+                            + "• On and off, brightness (50%, brighter, darker), warm, neutral or cold light\n"
+                            + "• Curtains: open, close, stop, or a position in percent\n"
+                            + "• Air conditioner: on, off, a temperature, warmer or colder\n"
+                            + "• \"All\" or a room: the same devices as \"All on\" and \"All off\"\n"
+                            + "\n"
+                            + "Say the name of a device, or the kind (light, plug, curtain) and the room. Inside a room, \"the light\" is the one in this room.\n"
+                            + "\n"
+                            + "When the app is not sure, it shows what it understood and asks first. If it often mishears a device, give the device a short, clear name in your language."),
             new Topic(R.drawable.ic_rooms, "Add, move and delete rooms",
                     "On My Home, tap the pencil at the top.\n"
                             + "\n"

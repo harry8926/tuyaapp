@@ -19,6 +19,8 @@ without internet. There is also **the demo**: a home with example devices, no ac
 
 On another PC, copy this folder, a JDK 11 and the Android SDK (`/home/harry/iot/deps`), and set `sdk.dir` in `local.properties`.
 
+The git repository also does not contain `voice-model/` (189 MB, section 10): copy that folder in as well.
+
 The git repository does not contain `maven-repo/` (207 MB of libraries). After a `git clone`, either copy that folder in, or set
 `useLocalRepo=false` in `gradle.properties` to download the libraries (needs internet).
 
@@ -68,6 +70,7 @@ Prices, according to the README of Tuya's SDK sample: the Development edition is
 | Use a picture as room background | The three dots on its tile > *Room image*, then a picture stored on the phone. *Remove image*, or choosing a colour, brings the colour back |
 | Move rooms or devices | Tap the hand icon at the top of *My Home* or of a room, then drag the tiles by their handle |
 | Move or delete devices | In the room, hold and drag a device to move it. To delete, tap the pencil at the top, select devices and tap the waste bin |
+| Control devices by voice, without internet | The microphone at the top of *My Home* or of a room, or menu > *Voice command* (section 10) |
 | Change font size (4) or colour theme (6: five dark ones and White) | Menu > *Settings* |
 | Lock the app with a PIN or fingerprint | Menu > *Settings* > *App lock*. Works without internet. *Forgot PIN?* signs you out |
 | Share or back up rooms and devices | Menu > *Room info* (section 9) |
@@ -111,6 +114,7 @@ Infrared is one-way: the app shows what it sent last, not what the appliance rea
 |---|---|
 | Building the app | Creating a Tuya account, signing in to it |
 | The demo | Adding, renaming and removing devices of a Tuya account |
+| Voice commands (section 10) | |
 | An account on the phone; pairing and controlling devices with own keys (section 9) | |
 | Switching mesh devices near the phone, after the home was loaded once | Loading the home the first time |
 | Controlling a paired IR hub that is connected by Bluetooth | Pairing an IR hub |
@@ -128,6 +132,7 @@ Infrared is one-way: the app shows what it sent last, not what the appliance rea
 | `mesh/` | the app's own Bluetooth Mesh: keys, encryption, pairing, control, backup (section 9) |
 | `demo/` | the same functions without real devices |
 | `control/` | the interfaces both share; `Controllers` chooses Tuya or demo |
+| `voice/` | voice commands: microphone, recognizer, understanding, sending (section 10). `com/k2fsa/` has the Java classes of the recognizer |
 | `data/`, `model/` | rooms, devices and alarms, stored on the phone |
 | `ui/` | the screens |
 
@@ -320,3 +325,56 @@ Every phone has its own address in the network and its own message counter, so a
 compares them with the sample data of the Bluetooth Mesh specification; `MeshNetworkTest` pairs and controls a simulated lamp, also with lost
 packets. `MeshConnection`, `MeshScan`, `MeshPairing` and `MeshController` do the Bluetooth part. QR codes: `app/libs/zxing-core-3.0.1.jar`
 (ZXing, Apache License 2.0).
+
+## 10. Voice commands
+
+Tap the microphone and speak; the app stops listening after one second of silence. Languages: English, Chinese, Spanish, Russian, Japanese
+and Korean, chosen on the page. Recognition runs on the phone, and the recording is neither stored nor sent.
+
+| Say | Effect |
+|---|---|
+| "Turn on the light in the living room" | by kind and room |
+| "Turn off the coffee maker" | by the name of the device |
+| "Set the lamp to 50%", "brighter", "darker" | brightness; brighter and darker are 20% steps |
+| "Warm light", "neutral", "cold" | light colour |
+| "Open the curtain", "close", "stop", "curtain to 40%" | curtains |
+| "Set the air conditioner to 22 degrees", "warmer", "colder" | air conditioner |
+| "Turn off everything", "... in the kitchen" | the same devices as *All off* |
+
+- Inside a room, "the light" is the one in this room.
+- When the app is not sure, or several devices could be meant, it shows what it understood and asks first.
+- General words (lamp, bedroom, ...) work in all six languages, also when rooms have English names. Names of devices must be spoken as written.
+- A TV has only one power key, so "turn off" sends that key and may turn it on.
+
+### Files
+
+| File | Content |
+|---|---|
+| `voice-model/assets/voice/encoder.int8.onnx`, `decoder.int8.onnx` | the speech model: Whisper base (OpenAI, MIT License), 160 MB |
+| `voice-model/jniLibs/` | the engine: sherpa-onnx 1.12.20 (Apache License 2.0) with ONNX Runtime (MIT License) |
+| `app/src/main/java/com/k2fsa/` | Java classes of sherpa-onnx. The Android package of sherpa-onnx is not used, because it needs Kotlin |
+| `app/src/main/assets/voice/tokens.txt` | the word pieces of the model, in hexadecimal: with the normal file this engine version loses many Chinese, Japanese and Korean characters |
+
+`voice-model/` is not in git: GitHub refuses files over 100 MB. To get it again, download `sherpa-onnx-whisper-base.tar.bz2` and
+`sherpa-onnx-1.12.20.aar` from the releases of github.com/k2-fsa/sherpa-onnx, and take `base-encoder.int8.onnx`, `base-decoder.int8.onnx`,
+`libsherpa-onnx-jni.so` and `libonnxruntime.so` out of them.
+
+### Another language
+
+Add a line to `VoiceLanguage` and a word list to `VoiceWords`. The model knows about 99 languages.
+
+### Tests
+
+`VoiceParserTest` checks the understanding with written sentences. Tried with 102 recordings of computer voices (17 per language), read by the
+model on a PC. Never tried with real people or on a real phone; noise and distance will make it worse.
+
+| | Right at once | Right after asking | Not understood | Wrong, but asks first |
+|---|---|---|---|---|
+| English | 14 | 2 | 0 | 1 |
+| Chinese | 16 | 1 | 0 | 0 |
+| Russian | 10 | 6 | 0 | 1 |
+| Spanish | 10 | 3 | 4 | 0 |
+| Japanese | 9 | 4 | 3 | 1 |
+| Korean | 5 | 3 | 5 | 4 |
+
+The understanding was improved with these same sentences, so expect lower numbers with others.

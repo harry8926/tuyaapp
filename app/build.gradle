@@ -7,7 +7,16 @@ def local = new Properties()
 def localFile = rootProject.file('local.properties')
 if (localFile.exists()) localFile.withInputStream { local.load(it) }
 
+// Speech model and engine for voice commands, not in git because of their size (README, section 10).
+def voiceModel = rootProject.file('voice-model')
+['jniLibs/arm64-v8a/libsherpa-onnx-jni.so', 'assets/voice/encoder.int8.onnx', 'assets/voice/decoder.int8.onnx'].each {
+    if (!new File(voiceModel, it).exists()) throw new GradleException("voice-model/$it is missing, see section 10 of README.md")
+}
+
 android {
+    sourceSets.main.assets.srcDirs += new File(voiceModel, 'assets')
+    sourceSets.main.jniLibs.srcDirs += new File(voiceModel, 'jniLibs')   // sherpa-onnx; its Java classes are in com/k2fsa
+    aaptOptions { noCompress 'onnx' }
     compileSdkVersion 30
     buildToolsVersion "30.0.3"
 
@@ -22,7 +31,9 @@ android {
                 TUYA_APP_SECRET: local.getProperty('appSecret', '').trim(),
         ]
         ndk {
-            abiFilters 'armeabi-v7a', 'arm64-v8a'   // Tuya ships no x86 libraries
+            // Tuya ships no x86 libraries. -PnoNative: demo-only APK for x86 emulators, with voice commands.
+            if (project.hasProperty('noNative')) abiFilters 'x86_64'
+            else abiFilters 'armeabi-v7a', 'arm64-v8a'
         }
     }
 
@@ -49,13 +60,8 @@ android {
     }
 
     packagingOptions {
-        // -PnoNative: demo-only APK for x86 emulators, where Tuya's ARM libraries cannot be installed.
-        if (project.hasProperty('noNative')) {
-            exclude '**/*.so'
-        } else {
-            pickFirst 'lib/*/libc++_shared.so'
-            pickFirst 'lib/*/liblog.so'
-        }
+        pickFirst 'lib/*/libc++_shared.so'
+        pickFirst 'lib/*/liblog.so'
     }
 
     compileOptions {

@@ -93,6 +93,8 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         chevron = findViewById(R.id.thumbChevron);
 
         toolbar.setNavigationOnClickListener(v -> onBackPressed());
+        MenuItem voiceItem = toolbar.getMenu().add("Voice command").setIcon(R.drawable.ic_mic);
+        voiceItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         layoutItem = toolbar.getMenu().add("Move devices").setIcon(R.drawable.ic_drag);
         layoutItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         editItem = toolbar.getMenu().add("Edit devices").setIcon(R.drawable.ic_edit);
@@ -106,6 +108,10 @@ public class RoomActivity extends BaseActivity implements HomeRepository.Listene
         findViewById(R.id.btnAllOn).setOnClickListener(v -> AllPower.start(this, repo.getDevices(roomId), true));
         findViewById(R.id.btnAllOff).setOnClickListener(v -> AllPower.start(this, repo.getDevices(roomId), false));
         toolbar.setOnMenuItemClickListener(item -> {
+            if (item == voiceItem) {
+                startActivity(VoiceActivity.intent(this, roomId));
+                return true;
+            }
             if (item == editItem) {
                 setMode(Ui.Mode.EDIT);
                 return true;

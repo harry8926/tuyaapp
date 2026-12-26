@@ -36,7 +36,7 @@ import java.util.Set;
 
 /**
  * All rooms as tiles: name, temperature and humidity. Tap a tile to open the room.
- * Top bar: the hand icon starts the layout mode, which only moves rooms; the pencil starts the edit mode: add a
+ * Top bar: the microphone listens to a voice command; the hand icon starts the layout mode, which only moves rooms; the pencil starts the edit mode: add a
  * room, drag rooms to move them, select rooms and delete them.
  */
 public class RoomsFragment extends Fragment implements HomeRepository.Listener {
@@ -50,7 +50,7 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
     private final RoomTileAdapter adapter = new RoomTileAdapter();
     private TextView hint;
     private View allPower;
-    private MenuItem layoutItem, editItem, deleteItem;
+    private MenuItem voiceItem, layoutItem, editItem, deleteItem;
     private ItemTouchHelper touchHelper;
     private Ui.Mode mode = Ui.Mode.NORMAL;
     private final Set<String> selected = new HashSet<>();
@@ -85,6 +85,12 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
         view.findViewById(R.id.btnAllOn).setOnClickListener(v -> allOn());
         view.findViewById(R.id.btnAllOff).setOnClickListener(v -> AllPower.start(requireContext(), repo.getAllDevices(), false));
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), backCallback);
+        voiceItem = main().toolbarMenu().add(Menu.NONE, View.generateViewId(), Menu.NONE, "Voice command").setIcon(R.drawable.ic_mic);
+        voiceItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        voiceItem.setOnMenuItemClickListener(item -> {
+            startActivity(VoiceActivity.intent(requireContext(), null));
+            return true;
+        });
         layoutItem = main().toolbarMenu().add(Menu.NONE, View.generateViewId(), Menu.NONE, "Move rooms").setIcon(R.drawable.ic_drag);
         layoutItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         layoutItem.setOnMenuItemClickListener(item -> {
@@ -110,6 +116,7 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
     public void onDestroyView() {
         super.onDestroyView();
         // The top bar belongs to the activity and is shared with the other pages.
+        main().toolbarMenu().removeItem(voiceItem.getItemId());
         main().toolbarMenu().removeItem(layoutItem.getItemId());
         main().toolbarMenu().removeItem(editItem.getItemId());
         main().toolbarMenu().removeItem(deleteItem.getItemId());
@@ -136,6 +143,7 @@ public class RoomsFragment extends Fragment implements HomeRepository.Listener {
     }
 
     private void showEditBar() {
+        voiceItem.setVisible(mode == Ui.Mode.NORMAL);
         layoutItem.setVisible(mode == Ui.Mode.NORMAL);
         editItem.setVisible(mode == Ui.Mode.NORMAL);
         deleteItem.setVisible(mode == Ui.Mode.EDIT && !selected.isEmpty());

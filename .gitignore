@@ -12,3 +12,5 @@ app/libs/*.aar
 *.keystore
 gradle/
 gradle-dist/
+# Speech model and engine (200 MB): see README, section 10
+voice-model/
